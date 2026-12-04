@@ -1,70 +1,263 @@
-"""COCO-backed PyTorch dataset plus geometry-safe OpenCV transforms."""
+"""COCO detection dataset with geometry-safe OpenCV augmentation."""
 from __future__ import annotations
-import json, random
+
+import json
+import random
 from pathlib import Path
+
 import cv2
 import numpy as np
 import torch
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import DataLoader, Dataset
 
 
-def affine_image_and_boxes(image: np.ndarray, boxes: list[list[float]], angle: float=8.0,
-                           translate: float=.04, scale_range: tuple[float,float]=(.95,1.05)):
-    """Apply one affine transform and transform COCO xywh boxes consistently."""
-    h,w=image.shape[:2]; scale=random.uniform(*scale_range); theta=random.uniform(-angle,angle)
-    tx=random.uniform(-translate,translate)*w; ty=random.uniform(-translate,translate)*h
-    M=cv2.getRotationMatrix2D((w/2,h/2),theta,scale); M[0,2]+=tx; M[1,2]+=ty
-    out=cv2.warpAffine(image,M,(w,h),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT_101)
-    transformed=[]
-    for x,y,bw,bh in boxes:
-        corners=np.array([[x,y,1],[x+bw,y,1],[x,y+bh,1],[x+bw,y+bh,1]],dtype=np.float32)
-        pts=corners@M.T; x1=max(0,float(pts[:,0].min())); y1=max(0,float(pts[:,1].min()))
-        x2=min(w,float(pts[:,0].max())); y2=min(h,float(pts[:,1].max()))
-        if x2>x1 and y2>y1: transformed.append([x1,y1,x2-x1,y2-y1])
-    return out, transformed
+def coco_xywh_to_xyxy(boxes: np.ndarray) -> np.ndarray:
+    boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 4).copy()
+    if len(boxes):
+        boxes[:, 2] += boxes[:, 0]
+        boxes[:, 3] += boxes[:, 1]
+    return boxes
 
 
-class CocoBinaryCropDataset(Dataset):
-    """Positive object crops vs random background crops derived from COCO boxes."""
-    def __init__(self, annotation_file: str, image_root: str, image_size: int=128,
-                 augment: bool=True, negatives_per_image: int=1):
-        self.root=Path(image_root); self.size=image_size; self.augment=augment
-        coco=json.loads(Path(annotation_file).read_text(encoding="utf-8"))
-        self.images={im["id"]:im for im in coco["images"]}
-        self.anns={i:[] for i in self.images}
-        for ann in coco["annotations"]: self.anns.setdefault(ann["image_id"],[]).append(ann["bbox"])
-        self.samples=[]
-        for image_id,im in self.images.items():
-            for box in self.anns.get(image_id,[]): self.samples.append((im["file_name"],box,1))
-            for _ in range(negatives_per_image): self.samples.append((im["file_name"],None,0))
-        if not self.samples: raise ValueError("No samples. Generate COCO annotations first.")
+def clip_boxes(boxes: np.ndarray, width: int, height: int,
+               return_mask: bool = False):
+    """Clip xyxy boxes and optionally return a mask aligned to input rows."""
+    boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 4).copy()
+    if not len(boxes):
+        mask = np.zeros((0,), dtype=bool)
+        return (boxes, mask) if return_mask else boxes
 
-    def __len__(self): return len(self.samples)
-
-    def __getitem__(self,index):
-        filename,box,label=self.samples[index]
-        image=cv2.imread(str(self.root/filename))
-        if image is None: raise FileNotFoundError(self.root/filename)
-        h,w=image.shape[:2]
-        if box is not None:
-            x,y,bw,bh=box; pad=.12*max(bw,bh)
-            x1=max(0,int(x-pad)); y1=max(0,int(y-pad)); x2=min(w,int(x+bw+pad)); y2=min(h,int(y+bh+pad))
-        else:
-            cw,ch=max(32,w//3),max(32,h//3); x1=random.randint(0,max(0,w-cw)); y1=random.randint(0,max(0,h-ch)); x2=min(w,x1+cw); y2=min(h,y1+ch)
-        crop=image[y1:y2,x1:x2]
-        if crop.size==0: crop=image
-        if self.augment:
-            if random.random()<.5: crop=cv2.flip(crop,1)
-            if random.random()<.35:
-                angle=random.uniform(-8,8); M=cv2.getRotationMatrix2D((crop.shape[1]/2,crop.shape[0]/2),angle,1)
-                crop=cv2.warpAffine(crop,M,(crop.shape[1],crop.shape[0]),borderMode=cv2.BORDER_REFLECT_101)
-        crop=cv2.resize(crop,(self.size,self.size),interpolation=cv2.INTER_AREA)
-        crop=cv2.cvtColor(crop,cv2.COLOR_BGR2RGB).astype(np.float32)/255.0
-        crop=(crop-np.array([.485,.456,.406],np.float32))/np.array([.229,.224,.225],np.float32)
-        tensor=torch.from_numpy(crop.transpose(2,0,1).copy()).float()
-        return tensor,torch.tensor(label,dtype=torch.long)
+    boxes[:, [0, 2]] = np.clip(boxes[:, [0, 2]], 0, width)
+    boxes[:, [1, 3]] = np.clip(boxes[:, [1, 3]], 0, height)
+    keep = (boxes[:, 2] > boxes[:, 0]) & (boxes[:, 3] > boxes[:, 1])
+    clipped = boxes[keep]
+    return (clipped, keep) if return_mask else clipped
 
 
-def make_loader(annotation_file,image_root,batch_size=16,augment=True,shuffle=True):
-    ds=CocoBinaryCropDataset(annotation_file,image_root,augment=augment)
-    return DataLoader(ds,batch_size=batch_size,shuffle=shuffle,num_workers=0),ds
+def resize_image_and_boxes(image, boxes, target_size):
+    """Resize image and xyxy boxes; return a keep-mask for label alignment."""
+    target_width, target_height = target_size
+    old_height, old_width = image.shape[:2]
+    if old_width <= 0 or old_height <= 0:
+        raise ValueError("Image dimensions must be positive.")
+
+    resized = cv2.resize(image, (target_width, target_height))
+    scaled = np.asarray(boxes, dtype=np.float32).reshape(-1, 4).copy()
+    if len(scaled):
+        scaled[:, [0, 2]] *= target_width / old_width
+        scaled[:, [1, 3]] *= target_height / old_height
+    clipped, keep = clip_boxes(
+        scaled, target_width, target_height, return_mask=True
+    )
+    return resized, clipped, keep
+
+
+def affine_image_and_boxes(image, boxes, angle_degrees=6.0,
+                           translate_fraction=0.03,
+                           scale_range=(0.97, 1.03)):
+    """Apply one affine transform to image and all four corners of each box."""
+    height, width = image.shape[:2]
+    scale = random.uniform(*scale_range)
+    angle = random.uniform(-angle_degrees, angle_degrees)
+    tx = random.uniform(-translate_fraction, translate_fraction) * width
+    ty = random.uniform(-translate_fraction, translate_fraction) * height
+
+    matrix = cv2.getRotationMatrix2D((width / 2, height / 2), angle, scale)
+    matrix[0, 2] += tx
+    matrix[1, 2] += ty
+    transformed_image = cv2.warpAffine(
+        image, matrix, (width, height),
+        flags=cv2.INTER_LINEAR,
+        borderMode=cv2.BORDER_REFLECT_101,
+    )
+
+    boxes = np.asarray(boxes, dtype=np.float32).reshape(-1, 4)
+    if not len(boxes):
+        return transformed_image, boxes.copy(), np.zeros((0,), dtype=bool)
+
+    corners = np.stack(
+        [
+            boxes[:, [0, 1]], boxes[:, [2, 1]],
+            boxes[:, [0, 3]], boxes[:, [2, 3]],
+        ],
+        axis=1,
+    )
+    homogeneous = np.concatenate(
+        [corners, np.ones((*corners.shape[:2], 1), dtype=np.float32)],
+        axis=2,
+    )
+    points = homogeneous @ matrix.T
+    transformed = np.column_stack(
+        [
+            points[:, :, 0].min(axis=1),
+            points[:, :, 1].min(axis=1),
+            points[:, :, 0].max(axis=1),
+            points[:, :, 1].max(axis=1),
+        ]
+    ).astype(np.float32)
+
+    clipped, keep = clip_boxes(
+        transformed, width, height, return_mask=True
+    )
+    return transformed_image, clipped, keep
+
+
+class CocoDetectionDataset(Dataset):
+    """Return normalized full images and COCO-derived detection targets."""
+
+    def __init__(
+        self,
+        annotation_file: str | Path,
+        image_root: str | Path,
+        image_size=(512, 512),
+        augment=False,
+        horizontal_flip_probability=0.5,
+        affine_probability=0.35,
+    ):
+        self.annotation_file = Path(annotation_file)
+        self.image_root = Path(image_root)
+        self.image_size = tuple(image_size)  # (width, height)
+        if len(self.image_size) != 2 or min(self.image_size) <= 0:
+            raise ValueError("image_size must be (positive_width, positive_height)")
+        self.augment = augment
+        self.horizontal_flip_probability = horizontal_flip_probability
+        self.affine_probability = affine_probability
+
+        with self.annotation_file.open(encoding="utf-8") as file:
+            coco = json.load(file)
+
+        categories = coco.get("categories", [])
+        if not categories:
+            raise ValueError("COCO file has no categories.")
+        self.category_to_label = {
+            int(cat["id"]): index + 1
+            for index, cat in enumerate(categories)
+        }
+
+        self.images = sorted(coco.get("images", []), key=lambda item: item["id"])
+        if not self.images:
+            raise ValueError("COCO file has no images.")
+
+        self.annotations = {int(image["id"]): [] for image in self.images}
+        for annotation in coco.get("annotations", []):
+            image_id = int(annotation["image_id"])
+            if image_id not in self.annotations:
+                raise ValueError(
+                    f"Annotation references unknown image_id {image_id}."
+                )
+            category_id = int(annotation["category_id"])
+            if category_id not in self.category_to_label:
+                raise ValueError(
+                    f"Unknown category_id {category_id} in annotation."
+                )
+            self.annotations[image_id].append(annotation)
+
+    def __len__(self):
+        return len(self.images)
+
+    def __getitem__(self, index):
+        info = self.images[index]
+        image_id = int(info["id"])
+        path = self.image_root / info["file_name"]
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        if image is None:
+            raise FileNotFoundError(f"Could not read image: {path}")
+
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        original_height, original_width = image.shape[:2]
+        annotations = self.annotations[image_id]
+
+        boxes = coco_xywh_to_xyxy(
+            np.asarray(
+                [annotation["bbox"] for annotation in annotations],
+                dtype=np.float32,
+            ).reshape(-1, 4)
+        )
+        labels = np.asarray(
+            [
+                self.category_to_label[int(annotation["category_id"])]
+                for annotation in annotations
+            ],
+            dtype=np.int64,
+        )
+
+        if len(boxes):
+            valid = (
+                (boxes[:, 2] > boxes[:, 0])
+                & (boxes[:, 3] > boxes[:, 1])
+                & (boxes[:, 0] >= 0)
+                & (boxes[:, 1] >= 0)
+                & (boxes[:, 2] <= original_width)
+                & (boxes[:, 3] <= original_height)
+            )
+            boxes, labels = boxes[valid], labels[valid]
+
+        if self.augment and random.random() < self.horizontal_flip_probability:
+            image = cv2.flip(image, 1)
+            if len(boxes):
+                x1 = boxes[:, 0].copy()
+                x2 = boxes[:, 2].copy()
+                boxes[:, 0] = original_width - x2
+                boxes[:, 2] = original_width - x1
+
+        if self.augment and random.random() < self.affine_probability:
+            image, boxes, keep = affine_image_and_boxes(image, boxes)
+            labels = labels[keep]
+
+        image, boxes, keep = resize_image_and_boxes(
+            image, boxes, self.image_size
+        )
+        labels = labels[keep]
+
+        target_width, target_height = self.image_size
+        image = image.astype(np.float32) / 255.0
+        mean = np.array([0.485, 0.456, 0.406], dtype=np.float32)
+        std = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+        image = (image - mean) / std
+        image_tensor = torch.from_numpy(
+            image.transpose(2, 0, 1).copy()
+        ).float()
+
+        target = {
+            "boxes": torch.as_tensor(boxes, dtype=torch.float32).reshape(-1, 4),
+            "labels": torch.as_tensor(labels, dtype=torch.int64),
+            "image_id": torch.tensor([image_id], dtype=torch.int64),
+            "orig_size": torch.tensor(
+                [original_height, original_width], dtype=torch.int64
+            ),
+            "size": torch.tensor(
+                [target_height, target_width], dtype=torch.int64
+            ),
+        }
+        return image_tensor, target
+
+
+def detection_collate_fn(batch):
+    """Stack images while retaining variable-length targets as a list."""
+    images, targets = zip(*batch)
+    return torch.stack(images, dim=0), list(targets)
+
+
+def build_dataloader(
+    annotation_file,
+    image_root,
+    batch_size=4,
+    image_size=(512, 512),
+    augment=False,
+    shuffle=True,
+    num_workers=0,
+):
+    dataset = CocoDetectionDataset(
+        annotation_file,
+        image_root,
+        image_size=image_size,
+        augment=augment,
+    )
+    loader = DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=shuffle,
+        num_workers=num_workers,
+        collate_fn=detection_collate_fn,
+    )
+    return loader, dataset

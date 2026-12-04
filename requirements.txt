@@ -1,0 +1,14 @@
+# Python 3.10 or 3.11 recommended; install PyTorch CPU wheel separately if needed.
+playwright==1.49.1
+requests==2.32.3
+Pillow==11.0.0
+opencv-python==4.10.0.84
+numpy==1.26.4
+torch==2.5.1
+tensorboard==2.18.0
+transformers==4.46.3
+accelerate==1.1.1
+sentence-transformers==3.3.1
+chromadb==0.5.23
+google-genai==1.0.0
+safetensors==0.4.5

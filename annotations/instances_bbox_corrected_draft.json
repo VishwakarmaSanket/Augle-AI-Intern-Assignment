@@ -1,0 +1,2407 @@
+{
+  "info": {
+    "description": "Industrial robotic arm dataset",
+    "version": "1.0",
+    "year": 2026
+  },
+  "licenses": [],
+  "images": [
+    {
+      "id": 1,
+      "file_name": "robot_arm_0001.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 2,
+      "file_name": "robot_arm_0002.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 3,
+      "file_name": "robot_arm_0003.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 4,
+      "file_name": "robot_arm_0004.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 5,
+      "file_name": "robot_arm_0005.jpg",
+      "width": 1920,
+      "height": 1277
+    },
+    {
+      "id": 6,
+      "file_name": "robot_arm_0006.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 7,
+      "file_name": "robot_arm_0007.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 8,
+      "file_name": "robot_arm_0008.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 9,
+      "file_name": "robot_arm_0009.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 10,
+      "file_name": "robot_arm_0010.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 11,
+      "file_name": "robot_arm_0011.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 12,
+      "file_name": "robot_arm_0012.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 13,
+      "file_name": "robot_arm_0013.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 14,
+      "file_name": "robot_arm_0014.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 15,
+      "file_name": "robot_arm_0015.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 16,
+      "file_name": "robot_arm_0016.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 17,
+      "file_name": "robot_arm_0017.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 18,
+      "file_name": "robot_arm_0018.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 19,
+      "file_name": "robot_arm_0019.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 20,
+      "file_name": "robot_arm_0020.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 21,
+      "file_name": "robot_arm_0021.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 22,
+      "file_name": "robot_arm_0022.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 23,
+      "file_name": "robot_arm_0023.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 24,
+      "file_name": "robot_arm_0024.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 25,
+      "file_name": "robot_arm_0025.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 26,
+      "file_name": "robot_arm_0026.jpg",
+      "width": 1920,
+      "height": 1311
+    },
+    {
+      "id": 27,
+      "file_name": "robot_arm_0027.jpg",
+      "width": 1920,
+      "height": 1351
+    },
+    {
+      "id": 28,
+      "file_name": "robot_arm_0028.jpg",
+      "width": 1920,
+      "height": 1272
+    },
+    {
+      "id": 29,
+      "file_name": "robot_arm_0029.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 30,
+      "file_name": "robot_arm_0030.jpg",
+      "width": 1920,
+      "height": 1920
+    },
+    {
+      "id": 31,
+      "file_name": "robot_arm_0031.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 32,
+      "file_name": "robot_arm_0032.jpg",
+      "width": 1920,
+      "height": 2441
+    },
+    {
+      "id": 33,
+      "file_name": "robot_arm_0033.jpg",
+      "width": 1920,
+      "height": 2880
+    },
+    {
+      "id": 34,
+      "file_name": "robot_arm_0034.jpg",
+      "width": 1920,
+      "height": 1173
+    },
+    {
+      "id": 35,
+      "file_name": "robot_arm_0035.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 36,
+      "file_name": "robot_arm_0036.jpg",
+      "width": 1920,
+      "height": 1554
+    },
+    {
+      "id": 37,
+      "file_name": "robot_arm_0037.jpg",
+      "width": 1920,
+      "height": 1072
+    },
+    {
+      "id": 38,
+      "file_name": "robot_arm_0038.jpg",
+      "width": 1920,
+      "height": 1025
+    },
+    {
+      "id": 39,
+      "file_name": "robot_arm_0039.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 40,
+      "file_name": "robot_arm_0040.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 41,
+      "file_name": "robot_arm_0041.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 42,
+      "file_name": "robot_arm_0042.jpg",
+      "width": 1920,
+      "height": 2880
+    },
+    {
+      "id": 43,
+      "file_name": "robot_arm_0043.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 44,
+      "file_name": "robot_arm_0044.jpg",
+      "width": 1920,
+      "height": 1497
+    },
+    {
+      "id": 45,
+      "file_name": "robot_arm_0045.jpg",
+      "width": 1920,
+      "height": 1279
+    },
+    {
+      "id": 46,
+      "file_name": "robot_arm_0046.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 47,
+      "file_name": "robot_arm_0047.jpg",
+      "width": 1920,
+      "height": 1255
+    },
+    {
+      "id": 48,
+      "file_name": "robot_arm_0048.jpg",
+      "width": 1920,
+      "height": 1069
+    },
+    {
+      "id": 49,
+      "file_name": "robot_arm_0049.jpg",
+      "width": 1920,
+      "height": 1182
+    },
+    {
+      "id": 50,
+      "file_name": "robot_arm_0050.jpg",
+      "width": 1920,
+      "height": 1217
+    },
+    {
+      "id": 51,
+      "file_name": "robot_arm_0051.jpg",
+      "width": 1920,
+      "height": 1278
+    },
+    {
+      "id": 52,
+      "file_name": "robot_arm_0052.jpg",
+      "width": 1920,
+      "height": 1133
+    },
+    {
+      "id": 53,
+      "file_name": "robot_arm_0053.jpg",
+      "width": 1920,
+      "height": 1170
+    },
+    {
+      "id": 54,
+      "file_name": "robot_arm_0054.jpg",
+      "width": 1920,
+      "height": 1283
+    },
+    {
+      "id": 55,
+      "file_name": "robot_arm_0055.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 56,
+      "file_name": "robot_arm_0056.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 57,
+      "file_name": "robot_arm_0057.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 58,
+      "file_name": "robot_arm_0058.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 59,
+      "file_name": "robot_arm_0059.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 60,
+      "file_name": "robot_arm_0060.jpg",
+      "width": 1920,
+      "height": 1377
+    },
+    {
+      "id": 61,
+      "file_name": "robot_arm_0061.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 62,
+      "file_name": "robot_arm_0062.jpg",
+      "width": 1920,
+      "height": 1267
+    },
+    {
+      "id": 63,
+      "file_name": "robot_arm_0063.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 64,
+      "file_name": "robot_arm_0064.jpg",
+      "width": 1920,
+      "height": 1287
+    },
+    {
+      "id": 65,
+      "file_name": "robot_arm_0065.jpg",
+      "width": 1920,
+      "height": 1281
+    },
+    {
+      "id": 66,
+      "file_name": "robot_arm_0066.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 67,
+      "file_name": "robot_arm_0067.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 68,
+      "file_name": "robot_arm_0068.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 69,
+      "file_name": "robot_arm_0069.jpg",
+      "width": 1920,
+      "height": 1112
+    },
+    {
+      "id": 70,
+      "file_name": "robot_arm_0070.jpg",
+      "width": 1920,
+      "height": 2269
+    },
+    {
+      "id": 71,
+      "file_name": "robot_arm_0071.jpg",
+      "width": 1920,
+      "height": 1491
+    },
+    {
+      "id": 72,
+      "file_name": "robot_arm_0072.jpg",
+      "width": 1920,
+      "height": 1758
+    },
+    {
+      "id": 73,
+      "file_name": "robot_arm_0073.jpg",
+      "width": 1920,
+      "height": 1186
+    },
+    {
+      "id": 74,
+      "file_name": "robot_arm_0074.jpg",
+      "width": 1920,
+      "height": 1279
+    },
+    {
+      "id": 75,
+      "file_name": "robot_arm_0075.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 76,
+      "file_name": "robot_arm_0076.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 77,
+      "file_name": "robot_arm_0077.jpg",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": 78,
+      "file_name": "robot_arm_0078.jpg",
+      "width": 1920,
+      "height": 2563
+    },
+    {
+      "id": 79,
+      "file_name": "robot_arm_0079.jpg",
+      "width": 1920,
+      "height": 2880
+    },
+    {
+      "id": 80,
+      "file_name": "robot_arm_0080.jpg",
+      "width": 1920,
+      "height": 713
+    },
+    {
+      "id": 81,
+      "file_name": "robot_arm_0081.jpg",
+      "width": 1920,
+      "height": 1167
+    },
+    {
+      "id": 82,
+      "file_name": "robot_arm_0082.jpg",
+      "width": 1920,
+      "height": 1542
+    },
+    {
+      "id": 83,
+      "file_name": "robot_arm_0083.jpg",
+      "width": 1920,
+      "height": 1283
+    },
+    {
+      "id": 84,
+      "file_name": "robot_arm_0084.jpg",
+      "width": 1920,
+      "height": 1299
+    },
+    {
+      "id": 85,
+      "file_name": "robot_arm_0085.jpg",
+      "width": 1920,
+      "height": 1097
+    },
+    {
+      "id": 86,
+      "file_name": "robot_arm_0086.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 87,
+      "file_name": "robot_arm_0087.jpg",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "id": 88,
+      "file_name": "robot_arm_0088.jpg",
+      "width": 1920,
+      "height": 1282
+    },
+    {
+      "id": 89,
+      "file_name": "robot_arm_0089.jpg",
+      "width": 1920,
+      "height": 2880
+    },
+    {
+      "id": 90,
+      "file_name": "robot_arm_0090.jpg",
+      "width": 1920,
+      "height": 1264
+    },
+    {
+      "id": 91,
+      "file_name": "robot_arm_0091.jpg",
+      "width": 1920,
+      "height": 1536
+    },
+    {
+      "id": 92,
+      "file_name": "robot_arm_0092.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 93,
+      "file_name": "robot_arm_0093.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 94,
+      "file_name": "robot_arm_0094.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 95,
+      "file_name": "robot_arm_0095.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 96,
+      "file_name": "robot_arm_0096.jpg",
+      "width": 1920,
+      "height": 2880
+    },
+    {
+      "id": 97,
+      "file_name": "robot_arm_0097.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 98,
+      "file_name": "robot_arm_0098.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 99,
+      "file_name": "robot_arm_0099.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 100,
+      "file_name": "robot_arm_0100.jpg",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "id": 101,
+      "file_name": "robot_arm_0101.jpg",
+      "width": 1920,
+      "height": 2902
+    },
+    {
+      "id": 102,
+      "file_name": "robot_arm_0102.jpg",
+      "width": 1920,
+      "height": 1536
+    },
+    {
+      "id": 103,
+      "file_name": "robot_arm_0103.jpg",
+      "width": 1920,
+      "height": 2441
+    },
+    {
+      "id": 104,
+      "file_name": "robot_arm_0104.jpg",
+      "width": 1920,
+      "height": 1405
+    },
+    {
+      "id": 105,
+      "file_name": "robot_arm_0105.jpg",
+      "width": 1920,
+      "height": 929
+    },
+    {
+      "id": 106,
+      "file_name": "robot_arm_0106.jpg",
+      "width": 1920,
+      "height": 1404
+    },
+    {
+      "id": 107,
+      "file_name": "robot_arm_0107.jpg",
+      "width": 1920,
+      "height": 1280
+    },
+    {
+      "id": 108,
+      "file_name": "robot_arm_0108.jpg",
+      "width": 1920,
+      "height": 894
+    },
+    {
+      "id": 109,
+      "file_name": "robot_arm_0109.jpg",
+      "width": 1920,
+      "height": 1260
+    }
+  ],
+  "annotations": [
+    {
+      "id": 1,
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        166.16,
+        86.17,
+        1540.33,
+        1140.21
+      ],
+      "area": 1756293.39,
+      "iscrowd": 0,
+      "score": 0.790493
+    },
+    {
+      "id": 2,
+      "image_id": 2,
+      "category_id": 1,
+      "bbox": [
+        410.79,
+        377.98,
+        1279.59,
+        1518.09
+      ],
+      "area": 1942530.35,
+      "iscrowd": 0,
+      "score": 0.857278
+    },
+    {
+      "id": 3,
+      "image_id": 3,
+      "category_id": 1,
+      "bbox": [
+        107.52,
+        128.89,
+        1344.8,
+        1554.74
+      ],
+      "area": 2090808.09,
+      "iscrowd": 0,
+      "score": 0.787203
+    },
+    {
+      "id": 4,
+      "image_id": 4,
+      "category_id": 1,
+      "bbox": [
+        177.45,
+        97.78,
+        702.8,
+        1495.98
+      ],
+      "area": 1051378.87,
+      "iscrowd": 0,
+      "score": 0.918221
+    },
+    {
+      "id": 5,
+      "image_id": 5,
+      "category_id": 1,
+      "bbox": [
+        1036.88,
+        3.11,
+        879.99,
+        1046.41
+      ],
+      "area": 920828.67,
+      "iscrowd": 0,
+      "score": 0.351072
+    },
+    {
+      "id": 6,
+      "image_id": 6,
+      "category_id": 1,
+      "bbox": [
+        498.23,
+        299.14,
+        440.02,
+        714.81
+      ],
+      "area": 314530.59,
+      "iscrowd": 0,
+      "score": 0.426258
+    },
+    {
+      "id": 7,
+      "image_id": 7,
+      "category_id": 1,
+      "bbox": [
+        230.12,
+        696.44,
+        1106.16,
+        578.12
+      ],
+      "area": 639491.78,
+      "iscrowd": 0,
+      "score": 0.382102
+    },
+    {
+      "id": 8,
+      "image_id": 8,
+      "category_id": 1,
+      "bbox": [
+        138.0,
+        350.0,
+        500.0,
+        1195.0
+      ],
+      "area": 597500.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 9,
+      "image_id": 8,
+      "category_id": 1,
+      "bbox": [
+        794.0,
+        256.0,
+        516.0,
+        1180.0
+      ],
+      "area": 608880.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 10,
+      "image_id": 9,
+      "category_id": 1,
+      "bbox": [
+        100.0,
+        375.0,
+        670.0,
+        1045.0
+      ],
+      "area": 700150.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 11,
+      "image_id": 10,
+      "category_id": 1,
+      "bbox": [
+        130.0,
+        495.0,
+        700.0,
+        900.0
+      ],
+      "area": 630000.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 12,
+      "image_id": 11,
+      "category_id": 1,
+      "bbox": [
+        440.09,
+        136.49,
+        989.77,
+        2249.39
+      ],
+      "area": 2226369.27,
+      "iscrowd": 0,
+      "score": 0.671959
+    },
+    {
+      "id": 13,
+      "image_id": 12,
+      "category_id": 1,
+      "bbox": [
+        166.16,
+        86.17,
+        1540.33,
+        1140.21
+      ],
+      "area": 1756293.39,
+      "iscrowd": 0,
+      "score": 0.790493
+    },
+    {
+      "id": 14,
+      "image_id": 13,
+      "category_id": 1,
+      "bbox": [
+        86.19,
+        562.57,
+        1679.04,
+        463.68
+      ],
+      "area": 778540.09,
+      "iscrowd": 0,
+      "score": 0.695038
+    },
+    {
+      "id": 15,
+      "image_id": 14,
+      "category_id": 1,
+      "bbox": [
+        417.11,
+        275.24,
+        933.76,
+        2001.46
+      ],
+      "area": 1868878.05,
+      "iscrowd": 0,
+      "score": 0.910663
+    },
+    {
+      "id": 16,
+      "image_id": 15,
+      "category_id": 1,
+      "bbox": [
+        424.12,
+        359.72,
+        1113.24,
+        1783.79
+      ],
+      "area": 1985789.2,
+      "iscrowd": 0,
+      "score": 0.850135
+    },
+    {
+      "id": 17,
+      "image_id": 16,
+      "category_id": 1,
+      "bbox": [
+        354.0,
+        252.24,
+        1379.51,
+        1378.6
+      ],
+      "area": 1901794.53,
+      "iscrowd": 0,
+      "score": 0.877833
+    },
+    {
+      "id": 18,
+      "image_id": 17,
+      "category_id": 1,
+      "bbox": [
+        558.88,
+        585.5,
+        989.05,
+        1175.45
+      ],
+      "area": 1162572.9,
+      "iscrowd": 0,
+      "score": 0.83669
+    },
+    {
+      "id": 19,
+      "image_id": 18,
+      "category_id": 1,
+      "bbox": [
+        404.09,
+        464.56,
+        1130.69,
+        1334.12
+      ],
+      "area": 1508466.66,
+      "iscrowd": 0,
+      "score": 0.916905
+    },
+    {
+      "id": 20,
+      "image_id": 19,
+      "category_id": 1,
+      "bbox": [
+        400.25,
+        483.61,
+        1009.62,
+        1352.9
+      ],
+      "area": 1365915.8,
+      "iscrowd": 0,
+      "score": 0.855248
+    },
+    {
+      "id": 21,
+      "image_id": 20,
+      "category_id": 1,
+      "bbox": [
+        410.79,
+        377.98,
+        1279.59,
+        1518.09
+      ],
+      "area": 1942530.35,
+      "iscrowd": 0,
+      "score": 0.857278
+    },
+    {
+      "id": 22,
+      "image_id": 21,
+      "category_id": 1,
+      "bbox": [
+        107.52,
+        128.89,
+        1344.8,
+        1554.74
+      ],
+      "area": 2090808.09,
+      "iscrowd": 0,
+      "score": 0.787203
+    },
+    {
+      "id": 23,
+      "image_id": 22,
+      "category_id": 1,
+      "bbox": [
+        213.41,
+        466.84,
+        1324.89,
+        1633.91
+      ],
+      "area": 2164755.52,
+      "iscrowd": 0,
+      "score": 0.844468
+    },
+    {
+      "id": 24,
+      "image_id": 23,
+      "category_id": 1,
+      "bbox": [
+        153.1,
+        330.55,
+        1283.6,
+        1559.24
+      ],
+      "area": 2001441.94,
+      "iscrowd": 0,
+      "score": 0.804327
+    },
+    {
+      "id": 25,
+      "image_id": 24,
+      "category_id": 1,
+      "bbox": [
+        177.45,
+        97.78,
+        702.8,
+        1495.98
+      ],
+      "area": 1051378.87,
+      "iscrowd": 0,
+      "score": 0.918221
+    },
+    {
+      "id": 26,
+      "image_id": 25,
+      "category_id": 1,
+      "bbox": [
+        30.16,
+        195.88,
+        935.9,
+        1968.95
+      ],
+      "area": 1842735.36,
+      "iscrowd": 0,
+      "score": 0.710513
+    },
+    {
+      "id": 27,
+      "image_id": 26,
+      "category_id": 1,
+      "bbox": [
+        633.39,
+        93.91,
+        601.02,
+        862.37
+      ],
+      "area": 518298.72,
+      "iscrowd": 0,
+      "score": 0.419537
+    },
+    {
+      "id": 28,
+      "image_id": 27,
+      "category_id": 1,
+      "bbox": [
+        627.03,
+        108.54,
+        645.47,
+        790.33
+      ],
+      "area": 510133.53,
+      "iscrowd": 0,
+      "score": 0.854719
+    },
+    {
+      "id": 29,
+      "image_id": 28,
+      "category_id": 1,
+      "bbox": [
+        291.4,
+        66.24,
+        1621.34,
+        1201.68
+      ],
+      "area": 1948334.3,
+      "iscrowd": 0,
+      "score": 0.703776
+    },
+    {
+      "id": 30,
+      "image_id": 29,
+      "category_id": 1,
+      "bbox": [
+        632.92,
+        372.66,
+        1159.5,
+        681.16
+      ],
+      "area": 789802.81,
+      "iscrowd": 0,
+      "score": 0.806457
+    },
+    {
+      "id": 31,
+      "image_id": 30,
+      "category_id": 1,
+      "bbox": [
+        6.72,
+        2.21,
+        1279.73,
+        1913.85
+      ],
+      "area": 2449219.62,
+      "iscrowd": 0,
+      "score": 0.825988
+    },
+    {
+      "id": 32,
+      "image_id": 31,
+      "category_id": 1,
+      "bbox": [
+        290.11,
+        488.28,
+        1492.42,
+        525.08
+      ],
+      "area": 783643.07,
+      "iscrowd": 0,
+      "score": 0.807708
+    },
+    {
+      "id": 33,
+      "image_id": 32,
+      "category_id": 1,
+      "bbox": [
+        281.45,
+        296.97,
+        1572.45,
+        1152.03
+      ],
+      "area": 1811508.65,
+      "iscrowd": 0,
+      "score": 0.442206
+    },
+    {
+      "id": 34,
+      "image_id": 34,
+      "category_id": 1,
+      "bbox": [
+        6.83,
+        3.27,
+        1907.46,
+        1164.4
+      ],
+      "area": 2221049.29,
+      "iscrowd": 0,
+      "score": 0.476307
+    },
+    {
+      "id": 35,
+      "image_id": 35,
+      "category_id": 1,
+      "bbox": [
+        268.26,
+        19.41,
+        1257.03,
+        1250.33
+      ],
+      "area": 1571700.82,
+      "iscrowd": 0,
+      "score": 0.77374
+    },
+    {
+      "id": 36,
+      "image_id": 36,
+      "category_id": 1,
+      "bbox": [
+        295.76,
+        40.98,
+        1414.43,
+        891.22
+      ],
+      "area": 1260562.78,
+      "iscrowd": 0,
+      "score": 0.416473
+    },
+    {
+      "id": 37,
+      "image_id": 37,
+      "category_id": 1,
+      "bbox": [
+        183.51,
+        221.89,
+        1633.94,
+        713.62
+      ],
+      "area": 1166022.7,
+      "iscrowd": 0,
+      "score": 0.773835
+    },
+    {
+      "id": 38,
+      "image_id": 38,
+      "category_id": 1,
+      "bbox": [
+        188.07,
+        184.56,
+        1617.14,
+        718.66
+      ],
+      "area": 1162165.75,
+      "iscrowd": 0,
+      "score": 0.79156
+    },
+    {
+      "id": 39,
+      "image_id": 39,
+      "category_id": 1,
+      "bbox": [
+        951.56,
+        1088.23,
+        181.39,
+        421.29
+      ],
+      "area": 76419.54,
+      "iscrowd": 0,
+      "score": 0.432722
+    },
+    {
+      "id": 40,
+      "image_id": 40,
+      "category_id": 1,
+      "bbox": [
+        591.85,
+        361.44,
+        660.8,
+        570.04
+      ],
+      "area": 376681.17,
+      "iscrowd": 0,
+      "score": 0.358403
+    },
+    {
+      "id": 41,
+      "image_id": 42,
+      "category_id": 1,
+      "bbox": [
+        129.26,
+        1137.71,
+        1732.23,
+        1243.87
+      ],
+      "area": 2154667.48,
+      "iscrowd": 0,
+      "score": 0.541835
+    },
+    {
+      "id": 42,
+      "image_id": 43,
+      "category_id": 1,
+      "bbox": [
+        604.61,
+        173.34,
+        905.83,
+        914.89
+      ],
+      "area": 828733.56,
+      "iscrowd": 0,
+      "score": 0.450516
+    },
+    {
+      "id": 43,
+      "image_id": 44,
+      "category_id": 1,
+      "bbox": [
+        3.03,
+        67.24,
+        979.28,
+        905.86
+      ],
+      "area": 887084.9,
+      "iscrowd": 0,
+      "score": 0.477694
+    },
+    {
+      "id": 44,
+      "image_id": 45,
+      "category_id": 1,
+      "bbox": [
+        720.0,
+        90.0,
+        430.0,
+        470.0
+      ],
+      "area": 202100.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 45,
+      "image_id": 46,
+      "category_id": 1,
+      "bbox": [
+        656.63,
+        107.17,
+        233.53,
+        241.7
+      ],
+      "area": 56444.25,
+      "iscrowd": 0,
+      "score": 0.432502
+    },
+    {
+      "id": 46,
+      "image_id": 47,
+      "category_id": 1,
+      "bbox": [
+        566.92,
+        416.34,
+        1129.17,
+        807.11
+      ],
+      "area": 911362.53,
+      "iscrowd": 0,
+      "score": 0.536428
+    },
+    {
+      "id": 47,
+      "image_id": 48,
+      "category_id": 1,
+      "bbox": [
+        63.28,
+        110.22,
+        1793.54,
+        911.3
+      ],
+      "area": 1634456.77,
+      "iscrowd": 0,
+      "score": 0.633619
+    },
+    {
+      "id": 48,
+      "image_id": 49,
+      "category_id": 1,
+      "bbox": [
+        66.49,
+        94.46,
+        1784.24,
+        1022.45
+      ],
+      "area": 1824296.05,
+      "iscrowd": 0,
+      "score": 0.699936
+    },
+    {
+      "id": 49,
+      "image_id": 50,
+      "category_id": 1,
+      "bbox": [
+        75.64,
+        90.26,
+        1765.05,
+        1082.89
+      ],
+      "area": 1911350.9,
+      "iscrowd": 0,
+      "score": 0.697172
+    },
+    {
+      "id": 50,
+      "image_id": 51,
+      "category_id": 1,
+      "bbox": [
+        62.85,
+        118.9,
+        1796.38,
+        1094.7
+      ],
+      "area": 1966495.0,
+      "iscrowd": 0,
+      "score": 0.686507
+    },
+    {
+      "id": 51,
+      "image_id": 52,
+      "category_id": 1,
+      "bbox": [
+        56.23,
+        105.59,
+        1807.4,
+        976.73
+      ],
+      "area": 1765346.08,
+      "iscrowd": 0,
+      "score": 0.690453
+    },
+    {
+      "id": 52,
+      "image_id": 53,
+      "category_id": 1,
+      "bbox": [
+        36.28,
+        92.01,
+        1844.29,
+        1021.02
+      ],
+      "area": 1883055.23,
+      "iscrowd": 0,
+      "score": 0.771417
+    },
+    {
+      "id": 53,
+      "image_id": 54,
+      "category_id": 1,
+      "bbox": [
+        55.77,
+        108.88,
+        1815.29,
+        1116.16
+      ],
+      "area": 2026155.02,
+      "iscrowd": 0,
+      "score": 0.570786
+    },
+    {
+      "id": 54,
+      "image_id": 55,
+      "category_id": 1,
+      "bbox": [
+        48.35,
+        333.75,
+        964.32,
+        746.3
+      ],
+      "area": 719665.02,
+      "iscrowd": 0,
+      "score": 0.486527
+    },
+    {
+      "id": 55,
+      "image_id": 55,
+      "category_id": 1,
+      "bbox": [
+        1096.79,
+        348.31,
+        752.32,
+        873.52
+      ],
+      "area": 657167.09,
+      "iscrowd": 0,
+      "score": 0.427971
+    },
+    {
+      "id": 56,
+      "image_id": 55,
+      "category_id": 1,
+      "bbox": [
+        50.51,
+        334.8,
+        1797.05,
+        885.58
+      ],
+      "area": 1591426.16,
+      "iscrowd": 0,
+      "score": 0.396878
+    },
+    {
+      "id": 57,
+      "image_id": 56,
+      "category_id": 1,
+      "bbox": [
+        464.38,
+        618.55,
+        999.65,
+        817.53
+      ],
+      "area": 817243.77,
+      "iscrowd": 0,
+      "score": 0.443877
+    },
+    {
+      "id": 58,
+      "image_id": 59,
+      "category_id": 1,
+      "bbox": [
+        90.0,
+        180.0,
+        880.0,
+        700.0
+      ],
+      "area": 616000.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 59,
+      "image_id": 61,
+      "category_id": 1,
+      "bbox": [
+        500.0,
+        170.0,
+        860.0,
+        740.0
+      ],
+      "area": 636400.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 60,
+      "image_id": 62,
+      "category_id": 1,
+      "bbox": [
+        3.13,
+        191.16,
+        1020.53,
+        1071.37
+      ],
+      "area": 1093359.42,
+      "iscrowd": 0,
+      "score": 0.773608
+    },
+    {
+      "id": 61,
+      "image_id": 63,
+      "category_id": 1,
+      "bbox": [
+        109.73,
+        637.52,
+        792.74,
+        494.43
+      ],
+      "area": 391953.47,
+      "iscrowd": 0,
+      "score": 0.477926
+    },
+    {
+      "id": 62,
+      "image_id": 64,
+      "category_id": 1,
+      "bbox": [
+        154.98,
+        362.1,
+        1346.42,
+        712.7
+      ],
+      "area": 959593.28,
+      "iscrowd": 0,
+      "score": 0.843519
+    },
+    {
+      "id": 63,
+      "image_id": 65,
+      "category_id": 1,
+      "bbox": [
+        461.48,
+        250.69,
+        590.49,
+        905.78
+      ],
+      "area": 534850.63,
+      "iscrowd": 0,
+      "score": 0.828889
+    },
+    {
+      "id": 64,
+      "image_id": 66,
+      "category_id": 1,
+      "bbox": [
+        817.39,
+        194.49,
+        623.31,
+        985.7
+      ],
+      "area": 614392.17,
+      "iscrowd": 0,
+      "score": 0.800733
+    },
+    {
+      "id": 65,
+      "image_id": 67,
+      "category_id": 1,
+      "bbox": [
+        840.44,
+        899.22,
+        529.95,
+        274.43
+      ],
+      "area": 145433.28,
+      "iscrowd": 0,
+      "score": 0.715283
+    },
+    {
+      "id": 66,
+      "image_id": 68,
+      "category_id": 1,
+      "bbox": [
+        506.77,
+        1033.78,
+        127.14,
+        74.57
+      ],
+      "area": 9480.37,
+      "iscrowd": 0,
+      "score": 0.386329
+    },
+    {
+      "id": 67,
+      "image_id": 69,
+      "category_id": 1,
+      "bbox": [
+        137.84,
+        393.17,
+        733.2,
+        390.73
+      ],
+      "area": 286480.92,
+      "iscrowd": 0,
+      "score": 0.448987
+    },
+    {
+      "id": 68,
+      "image_id": 69,
+      "category_id": 1,
+      "bbox": [
+        912.35,
+        476.89,
+        902.46,
+        407.85
+      ],
+      "area": 368072.19,
+      "iscrowd": 0,
+      "score": 0.402015
+    },
+    {
+      "id": 69,
+      "image_id": 69,
+      "category_id": 1,
+      "bbox": [
+        1393.96,
+        770.14,
+        258.54,
+        297.25
+      ],
+      "area": 76851.92,
+      "iscrowd": 0,
+      "score": 0.377354
+    },
+    {
+      "id": 70,
+      "image_id": 70,
+      "category_id": 1,
+      "bbox": [
+        103.65,
+        83.76,
+        1788.73,
+        1922.21
+      ],
+      "area": 3438300.04,
+      "iscrowd": 0,
+      "score": 0.773363
+    },
+    {
+      "id": 71,
+      "image_id": 71,
+      "category_id": 1,
+      "bbox": [
+        63.42,
+        54.27,
+        1829.15,
+        1384.74
+      ],
+      "area": 2532900.2,
+      "iscrowd": 0,
+      "score": 0.75546
+    },
+    {
+      "id": 72,
+      "image_id": 72,
+      "category_id": 1,
+      "bbox": [
+        50.46,
+        20.46,
+        1834.7,
+        1730.55
+      ],
+      "area": 3175034.99,
+      "iscrowd": 0,
+      "score": 0.834796
+    },
+    {
+      "id": 73,
+      "image_id": 73,
+      "category_id": 1,
+      "bbox": [
+        79.53,
+        40.4,
+        1805.61,
+        1128.15
+      ],
+      "area": 2036994.64,
+      "iscrowd": 0,
+      "score": 0.732711
+    },
+    {
+      "id": 74,
+      "image_id": 74,
+      "category_id": 1,
+      "bbox": [
+        624.62,
+        214.06,
+        959.0,
+        938.03
+      ],
+      "area": 899568.72,
+      "iscrowd": 0,
+      "score": 0.571534
+    },
+    {
+      "id": 75,
+      "image_id": 75,
+      "category_id": 1,
+      "bbox": [
+        600.7,
+        235.79,
+        969.75,
+        866.71
+      ],
+      "area": 840490.93,
+      "iscrowd": 0,
+      "score": 0.724628
+    },
+    {
+      "id": 76,
+      "image_id": 76,
+      "category_id": 1,
+      "bbox": [
+        161.57,
+        110.78,
+        1676.42,
+        959.87
+      ],
+      "area": 1609153.75,
+      "iscrowd": 0,
+      "score": 0.888846
+    },
+    {
+      "id": 77,
+      "image_id": 77,
+      "category_id": 1,
+      "bbox": [
+        731.86,
+        231.73,
+        440.28,
+        423.82
+      ],
+      "area": 186598.32,
+      "iscrowd": 0,
+      "score": 0.644589
+    },
+    {
+      "id": 78,
+      "image_id": 78,
+      "category_id": 1,
+      "bbox": [
+        261.11,
+        172.99,
+        721.33,
+        1722.56
+      ],
+      "area": 1242528.94,
+      "iscrowd": 0,
+      "score": 0.765241
+    },
+    {
+      "id": 79,
+      "image_id": 79,
+      "category_id": 1,
+      "bbox": [
+        305.68,
+        279.73,
+        1040.23,
+        2332.24
+      ],
+      "area": 2426063.26,
+      "iscrowd": 0,
+      "score": 0.41697
+    },
+    {
+      "id": 80,
+      "image_id": 80,
+      "category_id": 1,
+      "bbox": [
+        93.32,
+        95.02,
+        1752.87,
+        488.6
+      ],
+      "area": 856457.65,
+      "iscrowd": 0,
+      "score": 0.42967
+    },
+    {
+      "id": 81,
+      "image_id": 81,
+      "category_id": 1,
+      "bbox": [
+        15.04,
+        6.96,
+        740.11,
+        745.82
+      ],
+      "area": 551988.74,
+      "iscrowd": 0,
+      "score": 0.86551
+    },
+    {
+      "id": 82,
+      "image_id": 82,
+      "category_id": 1,
+      "bbox": [
+        760.51,
+        803.09,
+        79.85,
+        74.47
+      ],
+      "area": 5945.93,
+      "iscrowd": 0,
+      "score": 0.576248
+    },
+    {
+      "id": 83,
+      "image_id": 82,
+      "category_id": 1,
+      "bbox": [
+        1447.32,
+        936.74,
+        63.7,
+        57.97
+      ],
+      "area": 3692.78,
+      "iscrowd": 0,
+      "score": 0.382635
+    },
+    {
+      "id": 84,
+      "image_id": 82,
+      "category_id": 1,
+      "bbox": [
+        1003.86,
+        788.11,
+        51.58,
+        70.24
+      ],
+      "area": 3622.63,
+      "iscrowd": 0,
+      "score": 0.377873
+    },
+    {
+      "id": 85,
+      "image_id": 83,
+      "category_id": 1,
+      "bbox": [
+        72.72,
+        199.59,
+        1778.97,
+        949.47
+      ],
+      "area": 1689087.22,
+      "iscrowd": 0,
+      "score": 0.712762
+    },
+    {
+      "id": 86,
+      "image_id": 84,
+      "category_id": 1,
+      "bbox": [
+        52.24,
+        169.64,
+        1817.78,
+        1023.44
+      ],
+      "area": 1860389.41,
+      "iscrowd": 0,
+      "score": 0.786658
+    },
+    {
+      "id": 87,
+      "image_id": 85,
+      "category_id": 1,
+      "bbox": [
+        41.8,
+        86.69,
+        1835.72,
+        965.29
+      ],
+      "area": 1771995.14,
+      "iscrowd": 0,
+      "score": 0.494515
+    },
+    {
+      "id": 88,
+      "image_id": 85,
+      "category_id": 1,
+      "bbox": [
+        9.73,
+        259.98,
+        140.31,
+        148.15
+      ],
+      "area": 20786.49,
+      "iscrowd": 0,
+      "score": 0.430053
+    },
+    {
+      "id": 89,
+      "image_id": 86,
+      "category_id": 1,
+      "bbox": [
+        144.1,
+        253.39,
+        523.42,
+        704.67
+      ],
+      "area": 368840.38,
+      "iscrowd": 0,
+      "score": 0.671855
+    },
+    {
+      "id": 90,
+      "image_id": 87,
+      "category_id": 1,
+      "bbox": [
+        382.18,
+        671.02,
+        983.69,
+        1534.6
+      ],
+      "area": 1509576.81,
+      "iscrowd": 0,
+      "score": 0.791717
+    },
+    {
+      "id": 91,
+      "image_id": 88,
+      "category_id": 1,
+      "bbox": [
+        203.2,
+        2.73,
+        1522.48,
+        1214.96
+      ],
+      "area": 1849755.76,
+      "iscrowd": 0,
+      "score": 0.511813
+    },
+    {
+      "id": 92,
+      "image_id": 89,
+      "category_id": 1,
+      "bbox": [
+        5.86,
+        218.13,
+        1824.9,
+        2654.4
+      ],
+      "area": 4844011.26,
+      "iscrowd": 0,
+      "score": 0.788544
+    },
+    {
+      "id": 93,
+      "image_id": 90,
+      "category_id": 1,
+      "bbox": [
+        646.93,
+        4.12,
+        725.1,
+        1217.31
+      ],
+      "area": 882662.68,
+      "iscrowd": 0,
+      "score": 0.489087
+    },
+    {
+      "id": 94,
+      "image_id": 91,
+      "category_id": 1,
+      "bbox": [
+        497.48,
+        2.53,
+        1415.48,
+        1527.95
+      ],
+      "area": 2162785.66,
+      "iscrowd": 0,
+      "score": 0.78888
+    },
+    {
+      "id": 95,
+      "image_id": 92,
+      "category_id": 1,
+      "bbox": [
+        5.63,
+        2.86,
+        1899.73,
+        1193.49
+      ],
+      "area": 2267307.65,
+      "iscrowd": 0,
+      "score": 0.417301
+    },
+    {
+      "id": 96,
+      "image_id": 92,
+      "category_id": 1,
+      "bbox": [
+        3.83,
+        1.62,
+        1167.63,
+        1191.14
+      ],
+      "area": 1390807.55,
+      "iscrowd": 0,
+      "score": 0.355176
+    },
+    {
+      "id": 97,
+      "image_id": 92,
+      "category_id": 1,
+      "bbox": [
+        1096.34,
+        222.88,
+        816.5,
+        312.09
+      ],
+      "area": 254819.07,
+      "iscrowd": 0,
+      "score": 0.355107
+    },
+    {
+      "id": 98,
+      "image_id": 93,
+      "category_id": 1,
+      "bbox": [
+        640.64,
+        0.95,
+        1275.03,
+        1055.61
+      ],
+      "area": 1345927.43,
+      "iscrowd": 0,
+      "score": 0.658731
+    },
+    {
+      "id": 99,
+      "image_id": 94,
+      "category_id": 1,
+      "bbox": [
+        4.18,
+        0.74,
+        1388.91,
+        1064.79
+      ],
+      "area": 1478897.37,
+      "iscrowd": 0,
+      "score": 0.64662
+    },
+    {
+      "id": 100,
+      "image_id": 95,
+      "category_id": 1,
+      "bbox": [
+        689.14,
+        1.5,
+        1214.6,
+        994.35
+      ],
+      "area": 1207735.31,
+      "iscrowd": 0,
+      "score": 0.550123
+    },
+    {
+      "id": 101,
+      "image_id": 96,
+      "category_id": 1,
+      "bbox": [
+        42.27,
+        90.82,
+        1869.81,
+        2749.57
+      ],
+      "area": 5141177.74,
+      "iscrowd": 0,
+      "score": 0.743704
+    },
+    {
+      "id": 102,
+      "image_id": 97,
+      "category_id": 1,
+      "bbox": [
+        2.77,
+        41.8,
+        1208.84,
+        1234.6
+      ],
+      "area": 1492430.13,
+      "iscrowd": 0,
+      "score": 0.717505
+    },
+    {
+      "id": 103,
+      "image_id": 98,
+      "category_id": 1,
+      "bbox": [
+        689.0,
+        131.29,
+        756.97,
+        1031.58
+      ],
+      "area": 780872.55,
+      "iscrowd": 0,
+      "score": 0.517276
+    },
+    {
+      "id": 104,
+      "image_id": 99,
+      "category_id": 1,
+      "bbox": [
+        628.21,
+        562.58,
+        836.77,
+        765.18
+      ],
+      "area": 640274.85,
+      "iscrowd": 0,
+      "score": 0.457658
+    },
+    {
+      "id": 105,
+      "image_id": 99,
+      "category_id": 1,
+      "bbox": [
+        257.02,
+        147.89,
+        1010.59,
+        859.67
+      ],
+      "area": 868770.18,
+      "iscrowd": 0,
+      "score": 0.398556
+    },
+    {
+      "id": 106,
+      "image_id": 99,
+      "category_id": 1,
+      "bbox": [
+        256.19,
+        148.07,
+        1211.66,
+        1177.73
+      ],
+      "area": 1427005.52,
+      "iscrowd": 0,
+      "score": 0.377182
+    },
+    {
+      "id": 107,
+      "image_id": 100,
+      "category_id": 1,
+      "bbox": [
+        73.98,
+        1.97,
+        1840.88,
+        1189.55
+      ],
+      "area": 2189814.07,
+      "iscrowd": 0,
+      "score": 0.508596
+    },
+    {
+      "id": 108,
+      "image_id": 100,
+      "category_id": 1,
+      "bbox": [
+        2.25,
+        665.44,
+        1914.99,
+        771.25
+      ],
+      "area": 1476938.4,
+      "iscrowd": 0,
+      "score": 0.361391
+    },
+    {
+      "id": 109,
+      "image_id": 101,
+      "category_id": 1,
+      "bbox": [
+        284.4,
+        647.4,
+        1415.27,
+        1820.36
+      ],
+      "area": 2576311.27,
+      "iscrowd": 0,
+      "score": 0.418039
+    },
+    {
+      "id": 110,
+      "image_id": 102,
+      "category_id": 1,
+      "bbox": [
+        977.94,
+        593.9,
+        714.66,
+        937.25
+      ],
+      "area": 669814.0,
+      "iscrowd": 0,
+      "score": 0.507937
+    },
+    {
+      "id": 111,
+      "image_id": 102,
+      "category_id": 1,
+      "bbox": [
+        1.79,
+        1045.72,
+        1082.83,
+        310.39
+      ],
+      "area": 336102.31,
+      "iscrowd": 0,
+      "score": 0.405364
+    },
+    {
+      "id": 112,
+      "image_id": 103,
+      "category_id": 1,
+      "bbox": [
+        266.58,
+        26.86,
+        863.47,
+        2362.18
+      ],
+      "area": 2039669.3,
+      "iscrowd": 0,
+      "score": 0.840065
+    },
+    {
+      "id": 113,
+      "image_id": 104,
+      "category_id": 1,
+      "bbox": [
+        85.55,
+        176.13,
+        1789.16,
+        801.17
+      ],
+      "area": 1433421.59,
+      "iscrowd": 0,
+      "score": 0.590849
+    },
+    {
+      "id": 114,
+      "image_id": 105,
+      "category_id": 1,
+      "bbox": [
+        42.06,
+        65.34,
+        1856.85,
+        790.08
+      ],
+      "area": 1467051.24,
+      "iscrowd": 0,
+      "score": 0.756653
+    },
+    {
+      "id": 115,
+      "image_id": 106,
+      "category_id": 1,
+      "bbox": [
+        6.11,
+        39.76,
+        1907.16,
+        1324.63
+      ],
+      "area": 2526283.57,
+      "iscrowd": 0,
+      "score": 0.510897
+    },
+    {
+      "id": 116,
+      "image_id": 107,
+      "category_id": 1,
+      "bbox": [
+        70.04,
+        337.75,
+        1761.74,
+        589.85
+      ],
+      "area": 1039156.92,
+      "iscrowd": 0,
+      "score": 0.792773
+    },
+    {
+      "id": 117,
+      "image_id": 108,
+      "category_id": 1,
+      "bbox": [
+        301.63,
+        126.25,
+        1309.64,
+        654.41
+      ],
+      "area": 857032.42,
+      "iscrowd": 0,
+      "score": 0.716005
+    },
+    {
+      "id": 118,
+      "image_id": 109,
+      "category_id": 1,
+      "bbox": [
+        4.23,
+        137.25,
+        1465.0,
+        1117.63
+      ],
+      "area": 1637323.51,
+      "iscrowd": 0,
+      "score": 0.654946
+    },
+    {
+      "id": 119,
+      "image_id": 9,
+      "category_id": 1,
+      "bbox": [
+        480.0,
+        225.0,
+        1440.0,
+        1270.0
+      ],
+      "area": 1828800.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 120,
+      "image_id": 10,
+      "category_id": 1,
+      "bbox": [
+        610.0,
+        320.0,
+        850.0,
+        1080.0
+      ],
+      "area": 918000.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 121,
+      "image_id": 59,
+      "category_id": 1,
+      "bbox": [
+        1380.0,
+        540.0,
+        300.0,
+        360.0
+      ],
+      "area": 108000.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 122,
+      "image_id": 61,
+      "category_id": 1,
+      "bbox": [
+        1080.0,
+        170.0,
+        300.0,
+        930.0
+      ],
+      "area": 279000.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    },
+    {
+      "id": 123,
+      "image_id": 61,
+      "category_id": 1,
+      "bbox": [
+        1430.0,
+        850.0,
+        280.0,
+        330.0
+      ],
+      "area": 92400.0,
+      "iscrowd": 0,
+      "annotation_note": "Approximate manually drawn box; verify on original full-resolution image before training.",
+      "source": "manual_bbox_correction_draft"
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "industrial_robotic_arm",
+      "supercategory": "industrial_equipment"
+    }
+  ]
+}

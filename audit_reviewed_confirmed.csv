@@ -1,0 +1,110 @@
+image_id,file_name,proposed_status,object_present,box_review,reason,human_verified
+1,robot_arm_0001.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+2,robot_arm_0002.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+3,robot_arm_0003.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+4,robot_arm_0004.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+5,robot_arm_0005.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+6,robot_arm_0006.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+7,robot_arm_0007.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+8,robot_arm_0008.jpg,CORRECT_BOX,YES,CORRECTION_REQUIRED,"User-confirmed: robotic-arm image retained, but bounding box must be corrected before cleaning.",YES
+9,robot_arm_0009.jpg,CORRECT_BOX,YES,CORRECTION_REQUIRED,"User-confirmed: robotic-arm image retained, but bounding box must be corrected before cleaning.",YES
+10,robot_arm_0010.jpg,CORRECT_BOX,YES,CORRECTION_REQUIRED,"User-confirmed: robotic-arm image retained, but bounding box must be corrected before cleaning.",YES
+11,robot_arm_0011.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+12,robot_arm_0012.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+13,robot_arm_0013.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+14,robot_arm_0014.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+15,robot_arm_0015.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+16,robot_arm_0016.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+17,robot_arm_0017.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+18,robot_arm_0018.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+19,robot_arm_0019.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+20,robot_arm_0020.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+21,robot_arm_0021.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+22,robot_arm_0022.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+23,robot_arm_0023.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+24,robot_arm_0024.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+25,robot_arm_0025.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+26,robot_arm_0026.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+27,robot_arm_0027.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+28,robot_arm_0028.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+29,robot_arm_0029.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+30,robot_arm_0030.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+31,robot_arm_0031.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+32,robot_arm_0032.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+33,robot_arm_0033.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+34,robot_arm_0034.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+35,robot_arm_0035.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+36,robot_arm_0036.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+37,robot_arm_0037.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+38,robot_arm_0038.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+39,robot_arm_0039.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+40,robot_arm_0040.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+41,robot_arm_0041.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+42,robot_arm_0042.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+43,robot_arm_0043.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+44,robot_arm_0044.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+45,robot_arm_0045.jpg,CORRECT_BOX,YES,CORRECTION_REQUIRED,"User-confirmed: robotic-arm image retained, but bounding box must be corrected before cleaning.",YES
+46,robot_arm_0046.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+47,robot_arm_0047.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+48,robot_arm_0048.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+49,robot_arm_0049.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+50,robot_arm_0050.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+51,robot_arm_0051.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+52,robot_arm_0052.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+53,robot_arm_0053.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+54,robot_arm_0054.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+55,robot_arm_0055.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+56,robot_arm_0056.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+57,robot_arm_0057.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+58,robot_arm_0058.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+59,robot_arm_0059.jpg,CORRECT_BOX,YES,CORRECTION_REQUIRED,"User-confirmed: robotic-arm image retained, but bounding box must be corrected before cleaning.",YES
+60,robot_arm_0060.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+61,robot_arm_0061.jpg,CORRECT_BOX,YES,CORRECTION_REQUIRED,"User-confirmed: robotic-arm image retained, but bounding box must be corrected before cleaning.",YES
+62,robot_arm_0062.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+63,robot_arm_0063.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+64,robot_arm_0064.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+65,robot_arm_0065.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+66,robot_arm_0066.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+67,robot_arm_0067.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+68,robot_arm_0068.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+69,robot_arm_0069.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+70,robot_arm_0070.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+71,robot_arm_0071.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+72,robot_arm_0072.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+73,robot_arm_0073.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+74,robot_arm_0074.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+75,robot_arm_0075.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+76,robot_arm_0076.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+77,robot_arm_0077.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+78,robot_arm_0078.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+79,robot_arm_0079.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+80,robot_arm_0080.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+81,robot_arm_0081.jpg,UNCERTAIN,UNCERTAIN,REVIEW,User-confirmed: target status remains uncertain; exclude pending further review.,YES
+82,robot_arm_0082.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+83,robot_arm_0083.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+84,robot_arm_0084.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+85,robot_arm_0085.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+86,robot_arm_0086.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+87,robot_arm_0087.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+88,robot_arm_0088.jpg,KEEP,YES,ACCEPT_EXISTING,User-confirmed: retain existing robotic-arm annotation.,YES
+89,robot_arm_0089.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+90,robot_arm_0090.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+91,robot_arm_0091.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+92,robot_arm_0092.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+93,robot_arm_0093.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+94,robot_arm_0094.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+95,robot_arm_0095.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+96,robot_arm_0096.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+97,robot_arm_0097.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+98,robot_arm_0098.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+99,robot_arm_0099.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+100,robot_arm_0100.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+101,robot_arm_0101.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+102,robot_arm_0102.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+103,robot_arm_0103.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+104,robot_arm_0104.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+105,robot_arm_0105.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+106,robot_arm_0106.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+107,robot_arm_0107.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+108,robot_arm_0108.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES
+109,robot_arm_0109.jpg,REMOVE,NO,NOT_APPLICABLE,User-confirmed: exclude image from the target dataset.,YES

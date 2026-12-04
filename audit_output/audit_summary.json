@@ -1,0 +1,11 @@
+{
+  "images": 109,
+  "annotations": 118,
+  "categories": {
+    "1": "industrial_robotic_arm"
+  },
+  "contact_sheets": 10,
+  "review_csv": "audit_output\\review.csv",
+  "source_annotation_file": "annotations\\instances.json",
+  "note": "Source COCO JSON and images were not modified."
+}

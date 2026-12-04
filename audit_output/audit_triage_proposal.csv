@@ -1,0 +1,110 @@
+﻿image_id,file_name,proposed_status,object_present,box_review,reason,human_verified
+1,robot_arm_0001.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm; same product/background family as several other images.,NO
+2,robot_arm_0002.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+3,robot_arm_0003.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+4,robot_arm_0004.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm; tight crop.,NO
+5,robot_arm_0005.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Industrial automation equipment; verify the boxed component is a robotic arm.,NO
+6,robot_arm_0006.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic/mechatronic apparatus in a lab; verify exact target boundaries.,NO
+7,robot_arm_0007.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Looks like a conventional lathe/machining tool rather than a robotic arm.,NO
+8,robot_arm_0008.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic/mechatronic apparatus; multiple boxes and overlapping structures need review.,NO
+9,robot_arm_0009.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic/mechatronic apparatus; box appears plausible but inspect boundaries.,NO
+10,robot_arm_0010.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic/mechatronic apparatus; box may be partial.,NO
+11,robot_arm_0011.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm; similar source family to IDs 1–4 and 12–25.,NO
+12,robot_arm_0012.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm; near-duplicate family.,NO
+13,robot_arm_0013.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+14,robot_arm_0014.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+15,robot_arm_0015.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+16,robot_arm_0016.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+17,robot_arm_0017.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+18,robot_arm_0018.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+19,robot_arm_0019.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+20,robot_arm_0020.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+21,robot_arm_0021.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+22,robot_arm_0022.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+23,robot_arm_0023.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+24,robot_arm_0024.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+25,robot_arm_0025.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robot arm.,NO
+26,robot_arm_0026.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic arm prototype in a lab; annotation seems plausible.,NO
+27,robot_arm_0027.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic arm prototype in a lab; annotation seems plausible.,NO
+28,robot_arm_0028.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+29,robot_arm_0029.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+30,robot_arm_0030.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+31,robot_arm_0031.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+32,robot_arm_0032.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic arm display/system; verify it matches the intended industrial-arm class.,NO
+33,robot_arm_0033.jpg,UNCERTAIN,UNCERTAIN,REVIEW,"Industrial production equipment, but no clear robotic arm visible; could be a negative image.",NO
+34,robot_arm_0034.jpg,REMOVE,NO,NOT_APPLICABLE,Black/invalid image; unusable for visual training.,NO
+35,robot_arm_0035.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robotic arms.,NO
+36,robot_arm_0036.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Collaborative robotic arm; suitable if cobots are within scope.,NO
+37,robot_arm_0037.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+38,robot_arm_0038.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+39,robot_arm_0039.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Small/obscured object inside a scene; target identity cannot be confirmed from contact sheet.,NO
+40,robot_arm_0040.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear robotic arm prototype.,NO
+41,robot_arm_0041.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Workshop scene with machinery; possible arm is present but no annotation is provided.,NO
+42,robot_arm_0042.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Multi-legged/mobile mechanism; not clearly an industrial robotic arm under a strict class definition.,NO
+43,robot_arm_0043.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Collaborative robotic arm; suitable if cobots are within scope.,NO
+44,robot_arm_0044.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Industrial robotic arm in a factory; verify box covers the intended arm.,NO
+45,robot_arm_0045.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic arm appears in the scene; annotation needs boundary review.,NO
+46,robot_arm_0046.jpg,REMOVE,NO,NOT_APPLICABLE,"Soccer player image, not an industrial robotic arm.",NO
+47,robot_arm_0047.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Workshop/automation apparatus; determine whether a robotic arm is actually present.,NO
+48,robot_arm_0048.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+49,robot_arm_0049.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+50,robot_arm_0050.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+51,robot_arm_0051.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+52,robot_arm_0052.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+53,robot_arm_0053.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+54,robot_arm_0054.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+55,robot_arm_0055.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Spider-like multi-limbed robotic apparatus; likely outside a strict industrial-arm class.,NO
+56,robot_arm_0056.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Orange robotic arm; suitable if this type of robot is within scope.,NO
+57,robot_arm_0057.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Factory/production line with no clearly visible robotic arm; possible negative image.,NO
+58,robot_arm_0058.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Control/electronics station; no clear robotic arm visible; possible negative image.,NO
+59,robot_arm_0059.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic arm / articulated mechanism appears present; inspect box boundaries.,NO
+60,robot_arm_0060.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Electronics/workbench scene; no clear robotic arm visible; possible negative image.,NO
+61,robot_arm_0061.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Robotic/mechanical arm apparatus appears present; inspect exact object boundaries.,NO
+62,robot_arm_0062.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+63,robot_arm_0063.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+64,robot_arm_0064.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+65,robot_arm_0065.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+66,robot_arm_0066.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+67,robot_arm_0067.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+68,robot_arm_0068.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+69,robot_arm_0069.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+70,robot_arm_0070.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+71,robot_arm_0071.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+72,robot_arm_0072.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife image, not an industrial robotic arm.",NO
+73,robot_arm_0073.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+74,robot_arm_0074.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+75,robot_arm_0075.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+76,robot_arm_0076.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear robotic arm model on a table; check whether small demonstration models are in scope.,NO
+77,robot_arm_0077.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robotic arm.,NO
+78,robot_arm_0078.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Robotic hand/prosthetic or display object; may not meet the industrial robotic-arm definition.,NO
+79,robot_arm_0079.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Industrial machinery; target arm not clearly identifiable from contact sheet.,NO
+80,robot_arm_0080.jpg,REMOVE,NO,NOT_APPLICABLE,"Helicopter illustration, not an industrial robotic arm.",NO
+81,robot_arm_0081.jpg,UNCERTAIN,UNCERTAIN,REVIEW,Technical/diagram-like image; not a normal photographic robotic-arm example.,NO
+82,robot_arm_0082.jpg,REMOVE,NO,NOT_APPLICABLE,Landscape/building image with no robotic arm.,NO
+83,robot_arm_0083.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+84,robot_arm_0084.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+85,robot_arm_0085.jpg,REMOVE,NO,NOT_APPLICABLE,"Passenger/rally car image, not an industrial robotic arm.",NO
+86,robot_arm_0086.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robotic arm.,NO
+87,robot_arm_0087.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Clear industrial robotic arm.,NO
+88,robot_arm_0088.jpg,KEEP_REVIEW,YES,REVIEW_REQUIRED,Industrial robotic mechanism; verify whether the full boxed assembly is an arm.,NO
+89,robot_arm_0089.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+90,robot_arm_0090.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+91,robot_arm_0091.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+92,robot_arm_0092.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+93,robot_arm_0093.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+94,robot_arm_0094.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+95,robot_arm_0095.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+96,robot_arm_0096.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+97,robot_arm_0097.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+98,robot_arm_0098.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+99,robot_arm_0099.jpg,REMOVE,NO,NOT_APPLICABLE,"Shoes image, not an industrial robotic arm.",NO
+100,robot_arm_0100.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+101,robot_arm_0101.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+102,robot_arm_0102.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+103,robot_arm_0103.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+104,robot_arm_0104.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife/cougar image, not an industrial robotic arm.",NO
+105,robot_arm_0105.jpg,REMOVE,NO,NOT_APPLICABLE,"Military/transport vehicle image, not an industrial robotic arm.",NO
+106,robot_arm_0106.jpg,REMOVE,NO,NOT_APPLICABLE,"Military/transport vehicle image, not an industrial robotic arm.",NO
+107,robot_arm_0107.jpg,REMOVE,NO,NOT_APPLICABLE,"Lion image, not an industrial robotic arm.",NO
+108,robot_arm_0108.jpg,REMOVE,NO,NOT_APPLICABLE,"Map/diagram image, not an industrial robotic arm.",NO
+109,robot_arm_0109.jpg,REMOVE,NO,NOT_APPLICABLE,"Wildlife image, not an industrial robotic arm.",NO

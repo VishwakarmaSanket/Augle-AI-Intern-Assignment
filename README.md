@@ -8,7 +8,7 @@ An end-to-end AI/ML engineering project for building a robotic-arm object-detect
 
 ```mermaid
 flowchart LR
-    A[Wikimedia Commons] --> B[Image collection<br/>Playwright / MediaWiki API]
+    A[Wikimedia Commons] --> B[Image collection<br/>Requests / MediaWiki API]
     B --> C[Grounding DINO Tiny<br/>zero-shot pseudo-labels]
     C --> D[COCO JSON + source metadata]
     D --> E[Human review<br/>contact sheets + review CSV]
@@ -95,7 +95,7 @@ Do not treat the current review proposal or corrected-box draft as the final dat
 
 ## Technology stack
 
-- **Data collection:** Python, Requests, Wikimedia Commons MediaWiki API, Playwright dependency for browser automation workflows.
+- **Data collection:** Python, Requests, Wikimedia Commons MediaWiki API.
 - **Pseudo-labeling:** PyTorch, Hugging Face Transformers, Grounding DINO Tiny.
 - **Image processing:** OpenCV, Pillow, NumPy.
 - **Detection training:** PyTorch custom CNN, AdamW, weighted BCE objectness loss, SmoothL1 box regression, learning-rate scheduling, early stopping.
@@ -111,12 +111,6 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
-
-If the environment does not already have the required Playwright browser:
-
-```powershell
-python -m playwright install chromium
 ```
 
 Keep API keys and local environment files out of Git. Set `GEMINI_API_KEY` only when using the optional Gemini response path.
@@ -236,7 +230,7 @@ After reviewing every image, prepare a CSV with the columns expected by `clean_c
 - `human_verified`
 - `reason`
 
-Set `human_verified=YES` only after the corresponding image and decision have been checked. For each `CORRECT_BOX` row, create a JSON file containing replacement COCO boxes in original image pixel coordinates. Example:
+Set `human_verified=YES` only after the corresponding image and decision have been checked. For each `CORRECT_BOX` row, create a separate `corrected_boxes.json` mapping image IDs to one or more replacement COCO boxes in original image pixel coordinates. This is the compact input expected by `--corrected-boxes`; it is not the complete `instances_bbox_corrected_draft.json` COCO export. Example:
 
 ```json
 {

@@ -1,53 +1,75 @@
-# Robotic Arm Data Curation, Detection & Dataset Auditing
+# Robotic Arm Dataset Curation and Detection
 
-An end-to-end AI/ML engineering project for building a robotic-arm object-detection dataset, generating COCO pseudo-labels, training a custom PyTorch detector from scratch, and auditing dataset quality with deterministic Python tools and an optional Gemini-powered retrieval workflow.
+A Python computer-vision project for collecting robotic-arm images, generating COCO-format pseudo-labels with Grounding DINO Tiny, reviewing annotations, training a custom PyTorch detector, and inspecting dataset quality with Python audit utilities.
 
-> **Project status (4 December 2026):** Phase 1 collection and initial pseudo-label generation are implemented. The dataset loader, geometry-aware OpenCV transforms, custom CNN training loop, evaluation, and TensorBoard logging have been implemented and run on the initial 109-image dataset. That initial run is a baseline only: visual review found false positives and weak boxes, so the reviewed/cleaned dataset is not yet the training source of record. The LLM auditor has deterministic statistics tools and an optional Gemini response path, but its end-to-end RAG behavior still needs a verified demo run.
+> **Implementation status — 4 December 2026:** The initial collection contains 109 images and 118 Grounding DINO pseudo-annotations. The COCO Dataset/DataLoader, OpenCV transformations, custom CNN training loop, evaluation, and TensorBoard logging have been implemented and run on this initial dataset. A human-reviewed decision CSV and a separate corrected-annotation draft have been prepared. The final cleaned COCO export and a retraining run on that cleaned data have not yet been completed. The optional Gemini response path is present in the auditor code, but an end-to-end run has not been recorded as verified.
 
-## Project flow
+## Project workflow
 
 ```mermaid
-flowchart LR
-    A[Wikimedia Commons] --> B[Image collection<br/>Requests / MediaWiki API]
-    B --> C[Grounding DINO Tiny<br/>zero-shot pseudo-labels]
-    C --> D[COCO JSON + source metadata]
-    D --> E[Human review<br/>contact sheets + review CSV]
-    E --> F[Clean COCO dataset<br/>pending final review]
-    F --> G[PyTorch Dataset + OpenCV transforms]
-    G --> H[Custom CNN grid detector]
-    H --> I[Evaluation + TensorBoard]
-    D --> J[Dataset auditor]
-    I -. training metrics .-> J
-    J --> K[Python audit tools<br/>optional Gemini RAG response]
+flowchart TD
+    A[Wikimedia Commons] --> B[Image collection with MediaWiki API]
+    B --> C[Grounding DINO Tiny pseudo-labeling]
+    C --> D[COCO annotations and source metadata]
+    D --> E[Contact sheets and review CSV]
+    E --> F[Reviewed decisions and corrected-box draft]
+    F --> G[COCO cleaning utility]
+    D --> H[PyTorch Dataset and DataLoader]
+    H --> I[OpenCV resize and augmentation]
+    I --> J[Custom CNN grid detector]
+    J --> K[Evaluation and TensorBoard logs]
+    D --> L[Python dataset-audit tools]
+    K -. optional metrics input .-> L
+    L --> M[Optional embedding retrieval and Gemini answer]
 ```
 
-## Current implementation status
+## Implemented components
 
-| Component | Status | Evidence / notes |
-| --- | --- | --- |
-| Image collection | Implemented | `collect_and_annotate.py` queries Wikimedia Commons and downloads image files with source metadata. |
-| Pseudo-label generation | Implemented | Grounding DINO Tiny creates single-class COCO bounding-box annotations. These are model-generated proposals, not ground truth. |
-| Human annotation review | In progress | `audit_dataset.py` generates contact sheets and a review CSV. A review process has been carried out for the initial 109 images; six images were flagged for box correction and 16 were marked uncertain. |
-| Corrected-box draft | Prepared separately | A draft JSON for six reviewed images was generated during the review workflow. Treat it as a draft requiring visual verification before training. |
-| COCO Dataset / DataLoader | Implemented and smoke-tested | `dataset.py` loads COCO boxes, resizes images, and keeps box geometry aligned during augmentation. |
-| Custom CNN and training loop | Implemented and run | `train.py` implements a from-scratch single-class grid detector, weighted objectness loss, SmoothL1 box loss, AdamW, ReduceLROnPlateau, and early stopping. |
-| Evaluation and experiment logging | Implemented and run | Precision/recall at IoU 0.50, JSON epoch/evaluation outputs, and TensorBoard scalar logging are implemented. |
-| LLM dataset auditor | Partially implemented | `llm_auditor.py` provides deterministic dataset-statistics tools and an optional Gemini answer path with local embedding/vector retrieval when dependencies are available. End-to-end RAG behavior has not yet been recorded as verified. |
-| Final cleaned dataset | Pending | Resolve uncertain rows, finalize corrected boxes, run the cleaner, and validate the exported COCO file before retraining. |
+| Component | What is implemented |
+|---|---|
+| Image collection | `collect_and_annotate.py` searches Wikimedia Commons using the MediaWiki API, downloads image files, and records source metadata. |
+| Pseudo-label generation | Grounding DINO Tiny produces single-class COCO bounding-box proposals for `industrial_robotic_arm`. |
+| Annotation review package | `audit_dataset.py` creates contact sheets, a review CSV template, and an audit summary without modifying the source images or COCO file. |
+| Reviewed decisions | `audit_reviewed_confirmed.csv` records the decisions reviewed across the initial 109-image collection. |
+| Corrected-box draft | `annotations/instances_bbox_corrected_draft.json` contains proposed annotation changes for six images. It remains a draft pending visual verification. |
+| COCO cleaning utility | `clean_coco_dataset.py` validates a reviewed CSV and optional corrected-box mapping, then writes a separate cleaned COCO file and report. |
+| Dataset pipeline | `dataset.py` implements COCO loading, image resizing, normalization, horizontal flips, affine transforms, and corresponding bounding-box updates. |
+| Detector training | `train.py` implements a custom CNN grid detector, target assignment, objectness and box-regression losses, AdamW optimization, learning-rate scheduling, and early stopping. |
+| Evaluation and logging | Training writes epoch metrics, a best checkpoint, precision/recall evaluation at IoU 0.50, and TensorBoard scalars. |
+| Dataset audit tools | `llm_auditor.py` implements dataset statistics, small-box checks, class-count/imbalance analysis, and an optional embedding-retrieval/Gemini response path. |
 
-## Dataset
+## Dataset snapshot
 
-The initial collection contains **109 images**, **118 pseudo-annotations**, and one category:
+The original COCO file, `annotations/instances.json`, contains:
 
-| Category ID | Category | Initial annotations |
-| ---: | --- | ---: |
-| 1 | `industrial_robotic_arm` | 118 |
+| Property | Value |
+|---|---:|
+| Images | 109 |
+| Bounding-box annotations | 118 |
+| Categories | 1 |
+| Category name | `industrial_robotic_arm` |
+| Annotation format | COCO JSON |
+| Assignment collection target | 150 images |
 
-The target collection size for the assignment is 150 images. The current 109-image dataset is below that target.
+The current collection is below the 150-image target. Grounding DINO outputs are pseudo-labels, not human-verified ground truth. The intended target scope includes industrial robotic arms, collaborative robotic arms (cobots), and laboratory robotic arms.
 
-### Annotation format
+### Reviewed image decisions
 
-Annotations use the COCO bounding-box convention:
+The reviewed CSV records these decisions for the 109 images:
+
+| Decision | Images |
+|---|---:|
+| `KEEP` | 32 |
+| `CORRECT_BOX` | 6 |
+| `UNCERTAIN` | 16 |
+| `REMOVE` | 55 |
+| **Total** | **109** |
+
+Images marked `CORRECT_BOX` are **8, 9, 10, 45, 59, and 61**. The current corrected COCO file is a draft and must be checked visually before it is used for training. The 16 `UNCERTAIN` images have not been resolved and should not be treated as accepted positive examples.
+
+### COCO bounding-box convention
+
+Bounding boxes use pixel coordinates in `[x, y, width, height]` format:
 
 ```json
 {
@@ -59,52 +81,48 @@ Annotations use the COCO bounding-box convention:
 }
 ```
 
-Coordinates are pixel-based `[x, y, width, height]`. The single-class scope includes industrial robotic arms, collaborative robotic arms (cobots), and laboratory robotic arms.
-
-### Annotation quality and review
-
-Grounding DINO outputs are pseudo-labels. Confidence filtering and structural validation do not guarantee that a box encloses the correct object. Contact-sheet review exposed irrelevant images and boxes that were too broad or inaccurate. The review CSV distinguishes `KEEP`, `CORRECT_BOX`, `REMOVE`, `NEGATIVE`, and `UNCERTAIN`.
-
-Do not treat the current review proposal or corrected-box draft as the final dataset. The final cleaning script requires every image row to be human-verified and requires explicit replacement coordinates for every `CORRECT_BOX` image.
-
-## Repository structure
+## Repository layout
 
 ```text
 .
 ├── annotations/
-│   └── instances.json             # Original COCO annotations
+│   ├── instances.json
+│   └── instances_bbox_corrected_draft.json
 ├── data/
-│   ├── images/                    # Downloaded image dataset
-│   └── sources.json               # Source URLs / attribution metadata
+│   ├── images/
+│   └── sources.json
 ├── audit_output/
-│   ├── contact_sheets/            # Human-review contact sheets
-│   └── review.csv                 # Review template
+│   ├── contact_sheets/
+│   ├── audit_summary.json
+│   └── review.csv
 ├── tests/
-│   └── test_auditor.py            # Deterministic auditor-tool tests
-├── audit_dataset.py               # Generate contact sheets and review CSV
-├── clean_coco_dataset.py           # Build cleaned COCO from verified review
-├── collect_and_annotate.py         # Wikimedia collection + Grounding DINO
-├── dataset.py                      # COCO Dataset and geometry-safe transforms
-├── train.py                        # Custom CNN detector and training loop
-├── visualize_predictions.py        # Visualize predictions vs. ground truth
-├── preview_annotations.py          # Preview original annotations
-├── llm_auditor.py                  # Dataset statistics + optional RAG/LLM
+│   └── test_auditor.py
+├── collect_and_annotate.py
+├── audit_dataset.py
+├── clean_coco_dataset.py
+├── dataset.py
+├── train.py
+├── visualize_predictions.py
+├── preview_annotations.py
+├── llm_auditor.py
+├── audit_reviewed_confirmed.csv
 ├── requirements.txt
 └── requirements-dev.txt
 ```
 
 ## Technology stack
 
-- **Data collection:** Python, Requests, Wikimedia Commons MediaWiki API.
+- **Collection:** Python, Requests, Wikimedia Commons MediaWiki API.
 - **Pseudo-labeling:** PyTorch, Hugging Face Transformers, Grounding DINO Tiny.
 - **Image processing:** OpenCV, Pillow, NumPy.
-- **Detection training:** PyTorch custom CNN, AdamW, weighted BCE objectness loss, SmoothL1 box regression, learning-rate scheduling, early stopping.
-- **Experiment tracking:** TensorBoard.
-- **Dataset auditing:** Python COCO parsing/statistics, Sentence Transformers, ChromaDB (when installed), Google Gemini API (optional).
+- **Detection:** Custom PyTorch CNN, grid-based box prediction, weighted binary cross-entropy objectness loss, SmoothL1 box regression.
+- **Optimization:** AdamW, ReduceLROnPlateau, early stopping.
+- **Experiment logging:** TensorBoard.
+- **Dataset auditing:** Python COCO statistics, Sentence Transformers, ChromaDB, optional Google Gemini API.
 
-## Setup — Windows / Power shell
+## Setup
 
-Use Python 3.10 or 3.11. From the repository root:
+The project was developed in a Python 3.11 virtual environment on Windows.
 
 ```powershell
 python -m venv .venv
@@ -113,71 +131,69 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Keep API keys and local environment files out of Git. Set `GEMINI_API_KEY` only when using the optional Gemini response path.
+Keep API keys and local environment files out of version control. `GEMINI_API_KEY` is only needed for the optional Gemini-generated answer path.
 
-## Phase 1 — Collect and annotate images
+## Run the implemented scripts
 
-Collect toward the 150-image target while retaining existing image records:
+### 1. Collect images
+
+The collector treats `--limit` as the desired total image count and preserves existing image records:
 
 ```powershell
 python collect_and_annotate.py --limit 150 --query "industrial robotic arm" --skip-model
 ```
 
-Annotate images already listed in the COCO file:
+To annotate the images already listed in the COCO file:
 
 ```powershell
 python collect_and_annotate.py --annotate-existing
 ```
 
-The collection script records source metadata in `data/sources.json`. Preserve source attribution and review the applicable licenses and usage conditions.
+The script records source information in `data/sources.json`. Retain source attribution and check the applicable source licenses when reusing downloaded images.
 
-Generate human-review contact sheets:
+### 2. Generate contact sheets for annotation review
 
 ```powershell
 python audit_dataset.py
 ```
 
-This creates `audit_output/contact_sheets/` and `audit_output/review.csv`. The script does not modify the original images or COCO JSON.
+This creates contact sheets under `audit_output/contact_sheets/`, a review template at `audit_output/review.csv`, and `audit_output/audit_summary.json`. The script does not change the original COCO file or image files.
 
-## Phase 2 — Dataset and detector
-
-The dataset loader reads COCO annotations and returns image tensors and detection targets. It converts boxes between COCO `xywh` and `xyxy` formats, resizes images, and applies flips / affine transforms while updating box coordinates and filtering invalid boxes.
-
-Run the baseline detector on CPU:
+### 3. Train the custom detector
 
 ```powershell
 python train.py --epochs 12 --batch-size 4 --cpu
 ```
 
-Common outputs (created at runtime and normally excluded from Git):
+The training script defaults to 512 × 512 inputs, an 80/20 train/validation split, and seed 42. It uses a custom grid detector built from convolutional blocks rather than a pretrained ResNet. Each object's center is assigned to a grid cell; multiple objects assigned to the same cell are counted as collisions.
 
-| Output | Purpose |
-| --- | --- |
-| `runs/best_detector.pt` | Best validation-loss checkpoint |
-| `runs/detector_metrics.json` | Per-epoch train/validation losses and learning rate |
-| `runs/evaluation.json` | Precision / recall evaluation at IoU 0.50 |
+The training run writes the following runtime artifacts under `runs/`:
+
+| Output | Description |
+|---|---|
+| `runs/best_detector.pt` | Checkpoint with the best validation loss |
+| `runs/detector_metrics.json` | Per-epoch training/validation losses, learning rate, and grid-collision counts |
+| `runs/evaluation.json` | Precision and recall evaluation at IoU 0.50 |
 | `runs/detector_tensorboard/` | TensorBoard event files |
 
-Visualize predictions against validation ground truth:
+Visualize validation predictions:
 
 ```powershell
 python visualize_predictions.py
 ```
 
-Launch TensorBoard:
+Ground-truth boxes are drawn in green and predictions in red. To view training scalars:
 
 ```powershell
 tensorboard --logdir runs/detector_tensorboard
 ```
 
-### Baseline run recorded
+### Initial detector baseline
 
-The initial run used the uncleaned 109-image collection, an 80/20 train/validation split, batch size 4, 512 × 512 input, CPU execution, and up to 12 epochs. Early stopping ended training at epoch 10. The recorded best validation loss was approximately **1.0788**.
+The recorded CPU run used the original 109-image dataset, with 87 training images and 22 validation images. Early stopping ended training at epoch 10.
 
-| Metric | Initial baseline |
-| --- | ---: |
-| Training images | 87 |
-| Validation images | 22 |
+| Metric | Result |
+|---|---:|
 | Best validation loss | 1.0788 |
 | Precision @ IoU 0.50 | 0.1818 |
 | Recall @ IoU 0.50 | 0.0909 |
@@ -186,62 +202,45 @@ The initial run used the uncleaned 109-image collection, an 80/20 train/validati
 | False negatives | 20 |
 | Grid-cell collisions | 0 |
 
-These metrics are intentionally reported as a weak baseline, not as evidence of a production-ready detector. Visual inspection found false-positive labels in the dataset, including non-robot objects. The next meaningful experiment is to retrain after dataset cleanup and compare the same evaluation protocol.
+This is a weak baseline, not a final performance claim. Visual inspection exposed false-positive labels and inaccurate bounding boxes in the original dataset. The model should be evaluated again after the final cleaned annotations are prepared.
 
-## Phase 3 — Dataset auditing
+### 4. Run dataset audit utilities
 
-The current auditor exposes deterministic Python functions for dataset statistics, small-box inspection, and class-count analysis. It can also build text documents from COCO image/annotation records and optional training metrics, retrieve relevant content using Sentence Transformers and ChromaDB when available, and use Gemini when `GEMINI_API_KEY` is configured.
-
-Run the auditor's two deterministic tool scenarios:
+Run the two deterministic analysis scenarios in `llm_auditor.py`:
 
 ```powershell
 python llm_auditor.py
 ```
 
-Ask an evidence-grounded question (requires a configured Gemini API key for generated answers):
+The implemented tools report dataset-level counts and statistics, flag boxes whose area is small relative to the image, and calculate category counts and an imbalance ratio. Because this dataset currently has one category, inter-class balance is not meaningful; the tool includes a note about that limitation.
+
+The script also contains an optional embedding-retrieval and Gemini answer path. For a generated answer, set the key in the current PowerShell session and pass the metrics file explicitly when needed:
 
 ```powershell
 $env:GEMINI_API_KEY = "YOUR_API_KEY"
-python llm_auditor.py --query "Which images have unusually small bounding boxes?"
+python llm_auditor.py --annotations annotations/instances.json --metrics runs/detector_metrics.json --query "Which images have unusually small bounding boxes?"
 ```
 
-The auditor must report when evidence or metrics are unavailable. Do not infer training performance from missing logs or assume that retrieved chunks prove an answer.
+The code attempts to retrieve relevant text using Sentence Transformers and ChromaDB, then sends the retrieved context to Gemini when a key is configured. The Chroma collection is recreated for each query; it is not a persistent vector database. If the embedding/vector dependencies are unavailable, the current fallback uses the first document records rather than a semantic retrieval result. This path is experimental and should not be described as a verified production RAG system.
 
-## Tests and validation
+### 5. Build a cleaned COCO export
 
-Run the lightweight auditor tests:
+`clean_coco_dataset.py` is implemented to validate a reviewed CSV and optional corrected-box mapping, preserve the original COCO file, and write a separate cleaned COCO JSON plus a report. The final cleaned export has not yet been recorded as generated.
 
-```powershell
-python -m pytest
-```
-
-Validate imports and syntax:
-
-```powershell
-python -m py_compile collect_and_annotate.py audit_dataset.py clean_coco_dataset.py dataset.py train.py llm_auditor.py
-```
-
-## Final dataset cleaning workflow
-
-After reviewing every image, prepare a CSV with the columns expected by `clean_coco_dataset.py`:
-
-- `image_id`
-- `proposed_status`
-- `human_verified`
-- `reason`
-
-Set `human_verified=YES` only after the corresponding image and decision have been checked. For each `CORRECT_BOX` row, create a separate `corrected_boxes.json` mapping image IDs to one or more replacement COCO boxes in original image pixel coordinates. This is the compact input expected by `--corrected-boxes`; it is not the complete `instances_bbox_corrected_draft.json` COCO export. Example:
+The cleaner expects a CSV containing `image_id`, `proposed_status`, and `human_verified`. Every row must have a verified decision. Each `CORRECT_BOX` image also needs replacement boxes in a separate mapping file:
 
 ```json
 {
   "8": [
-    { "category_id": 1, "bbox": [100, 120, 540, 680] },
-    { "category_id": 1, "bbox": [700, 100, 500, 720] }
+    { "category_id": 1, "bbox": [x, y, width, height] },
+    { "category_id": 1, "bbox": [x, y, width, height] }
   ]
 }
 ```
 
-Then run:
+Coordinates must use the original image's COCO pixel coordinate system. The full `instances_bbox_corrected_draft.json` is a COCO export and is **not** the compact mapping format expected by `--corrected-boxes`.
+
+After preparing and visually checking the mapping, the cleaner can be run with:
 
 ```powershell
 python clean_coco_dataset.py `
@@ -252,25 +251,26 @@ python clean_coco_dataset.py `
   --report audit_output/cleaning_report.json
 ```
 
-The example coordinates above are illustrative only; replace them with reviewed measurements. The cleaner preserves the source COCO file and writes a separate cleaned annotation file. Re-run dataset validation and training against `instances_cleaned.json` only after all review decisions and corrected boxes are finalized.
+The example box coordinates above are placeholders, not annotation values. Do not run the cleaner with placeholder coordinates.
 
-## Known limitations and next steps
+## Tests
 
-1. The current image count is 109, below the 150-image target.
-2. Grounding DINO annotations are pseudo-labels and still require human verification.
-3. The first detector baseline is weak and was trained on an uncleaned dataset; it should not be used as a final performance claim.
-4. Final uncertain-image decisions, corrected coordinates, and cleaned COCO export remain to be completed and revalidated.
-5. The LLM/RAG path needs an end-to-end demo with a configured Gemini key and verified retrieval/tool-call scenarios.
-6. Dependency installation should be tested from a fresh environment before submission.
+Two lightweight tests are included in `tests/test_auditor.py` for dataset statistics and small-box detection:
 
-## Reproducibility notes
+```powershell
+python -m pytest
+```
 
-- The training script uses seed 42 by default.
-- Default input size is 512 × 512; default validation fraction is 0.20.
-- Default CPU training command is shown above; CUDA is used automatically when available unless `--cpu` is supplied.
-- Training artifacts are written under `runs/` and excluded from version control by the current `.gitignore`.
+## Current limitations
+
+- The collection contains 109 images, below the 150-image target.
+- Grounding DINO boxes are pseudo-labels and can contain false positives or poor localization.
+- The initial detector baseline has low precision and recall and was trained before dataset cleanup.
+- Six images have corrected-box drafts that still require visual verification; 16 images remain uncertain.
+- The final cleaned COCO export and a subsequent training run on it have not yet been completed.
+- The Gemini retrieval path is implemented in code, but no end-to-end verified LLM audit result is recorded here.
 
 ---
 
-**Author:** Sanket Vishwakarma  
 **Project:** Augle AI — AI/ML Engineering Assignment  
+**Author:** Sanket Vishwakarma

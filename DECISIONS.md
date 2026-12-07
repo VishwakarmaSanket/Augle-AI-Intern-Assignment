@@ -178,10 +178,13 @@ Never present an inference as a PDF requirement.
 | Q-006 | Confirm the exact Phase 2 model task and constraints in the PDF. | Avoid implementing a task not requested. | Open |
 | Q-007 | Validate Phase 3 retrieval and Gemini flow end-to-end, including fallback behavior. | Distinguish implemented code from verified behavior. | Open |
 | Q-008 | Confirm local Python version and dependency compatibility. | README says Python 3.11; earlier environment notes mentioned 3.13.3. | Open |
-| Q-009 | Inspect source metadata, duplicate groups and image licenses/attribution. | Dataset provenance and leakage control. | Open |
+| Q-009 | Inspect source metadata, duplicate groups and image licenses/attribution. | Dataset provenance and leakage control. | Partially inspected |
+| Q-010 | Reconcile provenance metadata: `data/sources.json` currently has only 4 records while the repository contains 109 image files. | Attribution and traceability are incomplete unless additional provenance exists elsewhere. | Open |
+| Q-011 | Handle four exact duplicate image-file groups detected by identical Git blob hashes: 0001/0012, 0002/0020, 0003/0021 and 0004/0024. | Duplicate images can distort counts and cause train/validation leakage. Determine whether these represent accidental duplicate downloads and group/remove only after checking their metadata and review decisions. | Open |
 
 ---
 
 ## 9. Change log
 
 - 2026-12-07: Initial register drafted from inspection of the public GitHub repository's `main` branch, README and selected implementation/data files. Historical runtime claims are explicitly marked as README-reported pending local reproduction.
+- 2026-12-07: Verified the two review CSVs (109 rows each): confirmed file has all rows marked YES; triage proposal has all rows marked NO. Verified 109 image files and found four exact duplicate pairs by identical Git blob SHA. Verified only four source metadata records currently exist.

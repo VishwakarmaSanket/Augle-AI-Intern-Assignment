@@ -8,6 +8,7 @@ import requests
 
 
 BASE_URL = "https://api.groq.com/openai/v1"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 
 class GroqError(RuntimeError):
@@ -55,7 +56,7 @@ class GroqClient:
     def _request(self, method: str, path: str, **kwargs: Any) -> requests.Response:
         try:
             response = self.session.request(
-                method, f"{BASE_URL}{path}", headers=self._headers(), timeout=20, **kwargs
+                method, f"{BASE_URL}{path}", headers=self._headers(), timeout=45, **kwargs
             )
         except requests.RequestException as exc:
             raise GroqNetworkError("Unable to reach Groq. Check the network and try again.") from exc
@@ -72,10 +73,14 @@ class GroqClient:
 
     def list_models(self) -> list[GroqModel]:
         payload = self._request("GET", "/models").json()
-        return sorted(
-            [GroqModel(id=str(item["id"]), owned_by=item.get("owned_by")) for item in payload.get("data", []) if item.get("id")],
-            key=lambda model: model.id,
-        )
+        available = {
+            str(item["id"]): item.get("owned_by")
+            for item in payload.get("data", [])
+            if item.get("id")
+        }
+        if DEFAULT_GROQ_MODEL in available:
+            return [GroqModel(id=DEFAULT_GROQ_MODEL, owned_by=available[DEFAULT_GROQ_MODEL])]
+        return [GroqModel(id=DEFAULT_GROQ_MODEL, owned_by="OpenAI")]
 
     def complete(self, model: str, messages: list[dict[str, str]]) -> str:
         response = self._completion(model, messages)
@@ -92,15 +97,28 @@ class GroqClient:
 
     def complete_with_tools(self, model: str, messages: list[dict[str, str]], tools: list[dict[str, Any]], execute_tool) -> tuple[str, list[dict[str, Any]]]:
         """Run one bounded, backend-validated tool-call turn before the final answer."""
-        first = self._completion(model, messages, tools)
+        try:
+            first = self._completion(model, messages, tools)
+        except GroqError as exc:
+            if "tool_use_failed" in str(exc):
+                return self.complete(model, messages), []
+            raise
         try:
             assistant_message = first["choices"][0]["message"]
         except (KeyError, IndexError, TypeError) as exc:
             raise GroqError("Groq returned an unexpected completion response.") from exc
         calls = assistant_message.get("tool_calls") or []
         if not calls:
-            return str(assistant_message.get("content") or "").strip(), []
-        continued: list[dict[str, Any]] = [*messages, assistant_message]
+            content = assistant_message.get("content")
+            if content is None:
+                raise GroqError("Groq returned an empty completion response.")
+            return str(content).strip(), []
+        sanitized_assistant = {
+            "role": "assistant",
+            "content": assistant_message.get("content") or "",
+            "tool_calls": calls,
+        }
+        continued: list[dict[str, Any]] = [*messages, sanitized_assistant]
         activity: list[dict[str, Any]] = []
         for call in calls[:4]:
             function = call.get("function", {})
@@ -112,8 +130,11 @@ class GroqClient:
             result = execute_tool(name, arguments)
             activity.append({"tool": name, "status": "complete"})
             continued.append({"role": "tool", "tool_call_id": call.get("id"), "content": __import__("json").dumps(result)})
-        final = self._completion(model, continued, tools)
+        final = self._completion(model, continued)
         try:
-            return str(final["choices"][0]["message"]["content"]).strip(), activity
+            final_content = final["choices"][0]["message"].get("content")
+            if final_content is None:
+                raise GroqError("Groq returned an empty completion response.")
+            return str(final_content).strip(), activity
         except (KeyError, IndexError, TypeError) as exc:
             raise GroqError("Groq returned an unexpected completion response.") from exc

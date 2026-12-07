@@ -71,6 +71,11 @@ class ConversationStore:
             message.pop("activity_json")
         return result
 
+    def update_title(self, conversation_id: str, title: str) -> None:
+        cleaned = " ".join(title.split())[:60] or "New conversation"
+        with self._connect() as connection:
+            connection.execute("UPDATE conversations SET title = ? WHERE id = ?", (cleaned, conversation_id))
+
     def add_message(self, conversation_id: str, role: str, content: str, status: str = "complete", error_code: str | None = None, sources: list[dict[str, Any]] | None = None, activity: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         message = {"id": str(uuid.uuid4()), "conversation_id": conversation_id, "role": role, "content": content, "status": status, "error_code": error_code, "sources": sources or [], "activity": activity or [], "created_at": now()}
         with self._connect() as connection:

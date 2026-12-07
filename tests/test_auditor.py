@@ -71,9 +71,25 @@ def test_class_imbalance_provenance_training_and_rag_fallback(
     assert tr_sum["evaluation"]["ap_50"] == 0.42
 
     docs = la.build_documents(ann, metrics_path=metrics, eval_path=eval_path, sources_path=sources)
-    assert len(docs) >= 6
+    assert len(docs) >= 7
+    assert any(d.startswith("Training summary:") for d in docs)
+    assert any(d.startswith("License breakdown and provenance summary:") for d in docs)
 
     monkeypatch.setitem(__import__("sys").modules, "chromadb", None)
     answer = la.answer_query("Summarize dataset quality", ann, metrics_path=metrics, sources_path=sources)
     assert "Offline retrieved evidence" in answer
     assert "Dataset summary" in answer or "Image 1" in answer
+
+    license_answer = la.answer_query("What is the license breakdown?", ann, metrics_path=metrics, sources_path=sources)
+    assert "License breakdown and provenance summary" in license_answer
+
+
+def test_chroma_settings_disables_telemetry_cleanly(caplog: pytest.LogCaptureFixture):
+    import chromadb
+
+    client = chromadb.Client(la.build_chroma_settings())
+    collection = client.get_or_create_collection("auditor_telemetry_test")
+    collection.add(ids=["1"], documents=["test"], embeddings=[[0.1, 0.2]])
+    res = collection.query(query_embeddings=[[0.1, 0.2]], n_results=1)
+    assert res["documents"] == [["test"]]
+    assert "Failed to send telemetry event" not in caplog.text

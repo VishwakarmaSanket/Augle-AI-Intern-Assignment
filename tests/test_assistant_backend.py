@@ -179,10 +179,90 @@ def test_groq_client_maps_invalid_key_and_rate_limit() -> None:
         raise AssertionError("Expected network error")
 
 
+def test_overview_endpoint_returns_deterministic_summary_and_handles_missing_files(tmp_path: Path) -> None:
+    write_project(tmp_path)
+    app = create_app(tmp_path, key_store=FakeKeyStore(), client_factory=FakeGroq, vector_enabled=False)
+    overview = endpoint(app, "/api/overview", "GET")()
+    assert overview["index"]["chunk_count"] >= 3
+    assert "README.md" in overview["index"]["sources"]
+    assert overview["dataset"]["available"] is True
+    assert overview["small_boxes"]["available"] is True
+    assert overview["provenance"]["available"] is False
+    assert overview["training"]["available"] is False
+
+
 def test_frontend_has_real_loading_error_and_source_bindings() -> None:
     script = (Path(__file__).parents[1] / "frontend" / "app.js").read_text(encoding="utf-8")
     page = (Path(__file__).parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
+    styles = (Path(__file__).parents[1] / "frontend" / "styles.css").read_text(encoding="utf-8")
     assert "/api/conversations" in script
+    assert "/api/overview" in script
     assert "Retrieving current project evidence" in script
     assert "Sources:" in script
+    assert "$('#inspector').hidden = !isWorkspace" in script
     assert "Groq settings" in page
+    assert "ProjectIQ" in page
+    assert "openai/gpt-oss-120b" in page
+    assert "theme-capsule" in page
+    assert "Space Grotesk" not in page
+    assert "#FAFAF8" in styles
+    assert "#2563EB" in styles
+    assert "Geist" in styles
+    assert "Space Grotesk" not in styles
+    assert ".theme-capsule" in styles
+
+
+def test_groq_client_filters_to_single_model_and_sanitizes_tool_history() -> None:
+    class MultiModelSession:
+        def __init__(self) -> None:
+            self.calls = []
+
+        def request(self, method, url, **kwargs):
+            self.calls.append((method, url, kwargs.get("json")))
+
+            class Resp:
+                def __init__(self, status_code, payload):
+                    self.status_code = status_code
+                    self._payload = payload
+                    self.text = json.dumps(payload)
+
+                def json(self):
+                    return self._payload
+
+            if method == "GET":
+                return Resp(200, {"data": [{"id": "llama-3.3-70b-versatile"}, {"id": "openai/gpt-oss-120b", "owned_by": "OpenAI"}]})
+            payload = kwargs["json"]
+            if len(payload["messages"]) == 1:
+                return Resp(200, {"choices": [{"message": {"role": "assistant", "content": None, "reasoning": "internal", "tool_calls": [{"id": "c1", "function": {"name": "small_box_audit", "arguments": "{}"}}]}}]})
+            assert "tools" not in payload
+            assert "reasoning" not in payload["messages"][1]
+            return Resp(200, {"choices": [{"message": {"role": "assistant", "content": "Done."}}]})
+
+    session = MultiModelSession()
+    client = GroqClient("key", session=session)
+    models = client.list_models()
+    assert [m.id for m in models] == ["openai/gpt-oss-120b"]
+    text, activity = client.complete_with_tools(
+        "openai/gpt-oss-120b",
+        [{"role": "user", "content": "Check small boxes"}],
+        [],
+        lambda name, args: {"flagged_count": 0},
+    )
+    assert text == "Done."
+    assert activity == [{"tool": "small_box_audit", "status": "complete"}]
+
+
+def test_dotenv_key_loading_and_conversation_title(tmp_path: Path) -> None:
+    write_project(tmp_path)
+    (tmp_path / ".env").write_text('GROQ_API_KEY="gsk_dotenv_test_9876"\n', encoding="utf-8")
+    app = create_app(tmp_path, key_store=FakeKeyStore(), client_factory=FakeGroq, vector_enabled=False)
+    settings = endpoint(app, "/api/settings/groq", "GET")()
+    assert settings["configured"] is True
+    assert settings["source"] == "environment"
+    assert settings["key_masked"].endswith("9876")
+    conv = endpoint(app, "/api/conversations", "POST")()
+    endpoint(app, "/api/conversations/{conversation_id}/messages", "POST")(
+        conv["id"], ChatRequest(content="What is verified in this project?", model="test-model")
+    )
+    listed = endpoint(app, "/api/conversations", "GET")()
+    assert listed[0]["title"] == "What is verified in this project?"

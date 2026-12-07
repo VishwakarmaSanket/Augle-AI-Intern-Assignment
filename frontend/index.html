@@ -1,49 +1,278 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Augle Project Assistant</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>ProjectIQ · Augle AI Engineering Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
 <body>
-    <main>
-        <aside>
-            <h1>Augle AI</h1><button id="newConversation">+ New conversation</button>
-            <div id="conversations" aria-label="Conversations"></div>
-            <details>
-                <summary>Groq settings</summary>
-                <p id="providerState">Checking provider…</p>
-                <form id="keyForm"><label>API key <input id="apiKey" type="password" autocomplete="off"
-                            placeholder="Stored in Windows Credential Manager"></label><button>Save and test</button>
-                </form><button id="removeKey" class="secondary">Remove stored key</button>
-            </details>
-        </aside>
-        <section>
-            <header>
-                <div>
-                    <h2>Project Assistant</h2>
-                    <p>Grounded answers from current project evidence. The assistant cannot modify project files.</p>
-                </div><label>Model <select id="model">
-                        <option>Configure Groq to load models</option>
-                    </select></label>
-            </header>
-            <div id="notice" role="status"></div>
-            <div id="messages" aria-live="polite">
-                <article class="empty">
-                    <h3>Ask about the Augle project</h3>
-                    <p>Examples: “What evidence supports the current test metrics?” or “Which annotations are
-                        human-verified?”</p>
-                    <div id="suggestions"><button>Summarize the verified dataset</button><button>Explain the detector
-                            limitations</button><button>What should be reviewed next?</button></div>
-                </article>
+    <div id="shell" class="app-shell">
+        <div id="sidebarBackdrop" class="backdrop" hidden></div>
+
+        <aside id="sidebar" class="sidebar" aria-label="Workspace navigation">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                            <path d="m3.3 7 8.7 5 8.7-5" />
+                            <path d="M12 22V12" />
+                        </svg>
+                    </span>
+                    <div class="brand-text">
+                        <h1>ProjectIQ</h1>
+                        <span class="brand-sub">Augle AI · Detection</span>
+                    </div>
+                </div>
+                <button id="collapseSidebar" type="button" class="icon-btn" aria-label="Collapse sidebar" title="Toggle sidebar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" />
+                        <path d="M9 3v18" />
+                    </svg>
+                </button>
             </div>
-            <form id="chatForm"><textarea id="question" required
-                    placeholder="Ask a project question…"></textarea><button id="send">Send</button></form>
-        </section>
-    </main>
+
+            <nav class="nav-modes" aria-label="Workspace views">
+                <button id="navWorkspace" type="button" class="nav-item active" data-view="workspace" aria-current="page">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <span class="nav-label">AI Workspace</span>
+                </button>
+                <button id="navOverview" type="button" class="nav-item" data-view="overview">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />
+                    </svg>
+                    <span class="nav-label">System Overview</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-action">
+                <button id="newConversation" type="button" class="btn btn-primary btn-block">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14" />
+                        <path d="M12 5v14" />
+                    </svg>
+                    <span class="nav-label">New conversation</span>
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-header">
+                    <span class="section-label">Conversations</span>
+                    <span id="conversationCount" class="mono-pill">0</span>
+                </div>
+                <div id="conversations" class="conversation-list" aria-label="Conversations"></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <details id="settingsPanel" class="settings-disclosure">
+                    <summary class="settings-summary">
+                        <span class="settings-summary-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                            <span class="nav-label">Groq settings</span>
+                        </span>
+                        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                    </summary>
+                    <div class="settings-body">
+                        <div id="providerStatusBadge" class="status-pill status-neutral">
+                            <span id="providerState">Checking provider…</span>
+                        </div>
+                        <form id="keyForm" class="key-form">
+                            <label class="field-label" for="apiKey">API key</label>
+                            <input id="apiKey" type="password" autocomplete="off" placeholder="Stored in Windows Credential Manager">
+                            <div class="settings-actions">
+                                <button type="submit" class="btn btn-primary btn-sm">Save and test</button>
+                                <button id="removeKey" type="button" class="btn btn-secondary btn-sm">Remove stored key</button>
+                            </div>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </aside>
+
+        <div class="workspace-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="mobileMenuBtn" type="button" class="icon-btn mobile-only" aria-label="Open navigation">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" x2="20" y1="12" y2="12" />
+                            <line x1="4" x2="20" y1="6" y2="6" />
+                            <line x1="4" x2="20" y1="18" y2="18" />
+                        </svg>
+                    </button>
+                    <div class="breadcrumb">
+                        <span class="breadcrumb-root">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                            </svg>
+                            augle_ai_submission
+                        </span>
+                        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                        <h2 id="headerTitle" class="topbar-title">Project Assistant</h2>
+                    </div>
+                    <span class="readonly-badge" title="Assistant only reads indexed evidence and deterministic audit tools">
+                        Read-only grounded
+                    </span>
+                </div>
+
+                <div class="topbar-right">
+                    <label class="model-picker">
+                        <span class="model-label">Model</span>
+                        <select id="model" aria-label="Model">
+                            <option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option>
+                        </select>
+                    </label>
+                    <button id="toggleInspector" type="button" class="icon-btn" aria-label="Toggle evidence inspector" aria-expanded="true" title="Toggle evidence inspector">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="18" height="18" x="3" y="3" rx="2" />
+                            <path d="M15 3v18" />
+                        </svg>
+                    </button>
+                    <button id="themeToggle" type="button" class="theme-capsule" role="switch" aria-checked="false" aria-label="Toggle dark theme" title="Toggle light or dark theme">
+                        <span class="theme-capsule-track">
+                            <span class="theme-capsule-thumb" aria-hidden="true"></span>
+                            <span id="themeIconSun" class="theme-capsule-option active" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="4" />
+                                    <path d="M12 2v2" />
+                                    <path d="M12 20v2" />
+                                    <path d="m4.93 4.93 1.41 1.41" />
+                                    <path d="m17.66 17.66 1.41 1.41" />
+                                    <path d="M2 12h2" />
+                                    <path d="M20 12h2" />
+                                    <path d="m6.34 17.66-1.41 1.41" />
+                                    <path d="m19.07 4.93-1.41 1.41" />
+                                </svg>
+                            </span>
+                            <span id="themeIconMoon" class="theme-capsule-option" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                                </svg>
+                            </span>
+                        </span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+            <div class="content-body">
+                <main id="workspaceView" class="workspace-view">
+                    <div id="messages" class="messages-scroll" aria-live="polite">
+                        <article id="emptyState" class="empty-state">
+                            <div class="empty-eyebrow">
+                                <span class="mono-pill">Industrial Robotic-Arm Detection</span>
+                            </div>
+                            <h3 class="empty-heading">Grounded intelligence from verified project artifacts</h3>
+                            <p class="empty-description">
+                                Ask questions about dataset provenance, COCO annotations, Grounding DINO proposals, or the custom GridDetector evaluation. Every claim links back to indexed repository files and deterministic Python audit tools.
+                            </p>
+                            <div id="emptySnapshot" class="empty-snapshot" aria-label="Quick system snapshot"></div>
+                            <div class="suggestions-wrap">
+                                <span class="suggestions-label">Explore evidence</span>
+                                <div id="suggestions" class="suggestions-grid">
+                                    <button type="button" class="suggestion-chip">Summarize the verified dataset</button>
+                                    <button type="button" class="suggestion-chip">Explain the detector limitations</button>
+                                    <button type="button" class="suggestion-chip">What should be reviewed next?</button>
+                                    <button type="button" class="suggestion-chip">What evidence supports the current test metrics?</button>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="composer-dock">
+                        <form id="chatForm" class="composer">
+                            <textarea id="question" rows="1" required placeholder="Ask about dataset provenance, annotation coverage, or detector metrics…"></textarea>
+                            <div class="composer-bar">
+                                <div class="composer-meta">
+                                    <span class="kbd-hint"><kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline</span>
+                                </div>
+                                <button id="send" type="submit" class="btn btn-primary btn-send">
+                                    <span>Send</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14" />
+                                        <path d="m12 5 7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </main>
+
+                <section id="overviewView" class="overview-view" hidden aria-label="Deterministic system overview">
+                    <div class="overview-container">
+                        <div class="overview-header">
+                            <div>
+                                <span class="mono-pill">Deterministic Audit</span>
+                                <h3 class="overview-heading">Pipeline &amp; Evidence Overview</h3>
+                                <p class="overview-subtitle">Live figures computed directly by <code>llm_auditor.py</code> and indexed artifacts—never synthesized by an LLM.</p>
+                            </div>
+                            <button id="refreshOverview" type="button" class="btn btn-secondary btn-sm">Refresh snapshot</button>
+                        </div>
+                        <div id="overviewContent" class="overview-grid">
+                            <div class="skeleton-card">Loading project artifacts…</div>
+                        </div>
+                    </div>
+                </section>
+
+                <aside id="inspector" class="inspector" aria-label="Evidence inspector">
+                    <div class="inspector-header">
+                        <div class="inspector-title-row">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                                <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                                <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                                <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                                <circle cx="12" cy="12" r="3" />
+                                <path d="m16 16-1.9-1.9" />
+                            </svg>
+                            <h3>Evidence Context</h3>
+                        </div>
+                        <button id="closeInspector" type="button" class="icon-btn mobile-only" aria-label="Close inspector">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="inspector-scroll">
+                        <div class="inspector-section">
+                            <div class="inspector-section-title">Active Turn Sources</div>
+                            <div id="inspectorSources" class="inspector-list">
+                                <p class="inspector-empty">Send a question or select an assistant response to inspect cited chunks and tool runs.</p>
+                            </div>
+                        </div>
+                        <div class="inspector-section">
+                            <div class="inspector-section-title">Deterministic Audit Tools</div>
+                            <div id="inspectorActivity" class="inspector-list">
+                                <p class="inspector-empty">No tool calls recorded in the active thread.</p>
+                            </div>
+                        </div>
+                        <div class="inspector-section">
+                            <div class="inspector-section-title">Indexed Knowledge Base</div>
+                            <div id="inspectorIndex" class="inspector-list">
+                                <p class="inspector-empty">Syncing evidence index…</p>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
     <script src="/app.js"></script>
 </body>
 

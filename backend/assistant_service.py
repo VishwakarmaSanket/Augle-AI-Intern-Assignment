@@ -26,7 +26,7 @@ class AssistantService:
     def _context(chunks: list[EvidenceChunk]) -> str:
         return "\n\n".join(f"[Source: {chunk.source_path}; {chunk.section}]\n{chunk.text}" for chunk in chunks)
 
-    def answer(self, question: str, model: str | None, key: str | None) -> AssistantAnswer:
+    def answer(self, question: str, model: str | None, key: str | None, history: list[dict[str, str]] | None = None) -> AssistantAnswer:
         self.index.sync()
         chunks = self.index.search(question)
         sources = [chunk.reference() for chunk in chunks]
@@ -49,7 +49,16 @@ class AssistantService:
         )
         try:
             client = self.client_factory(key)
-            messages = [{"role": "system", "content": "Ground every answer in supplied evidence."}, {"role": "user", "content": prompt}]
+            prior = [
+                {"role": item["role"], "content": item["content"]}
+                for item in (history or [])[-6:]
+                if item.get("role") in ("user", "assistant") and item.get("content")
+            ]
+            messages = [
+                {"role": "system", "content": "Ground every answer in supplied evidence."},
+                *prior,
+                {"role": "user", "content": prompt},
+            ]
             if hasattr(client, "complete_with_tools"):
                 content, activity = client.complete_with_tools(
                     model, messages, llm_auditor.auditor_tool_definitions(),

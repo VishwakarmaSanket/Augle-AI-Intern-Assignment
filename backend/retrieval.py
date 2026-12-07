@@ -66,6 +66,12 @@ class ProjectEvidenceIndex:
         if summary_paths["annotations/fresh_instances_cleaned.json"].is_file():
             statistics = llm_auditor.dataset_statistics(llm_auditor.load_coco(summary_paths["annotations/fresh_instances_cleaned.json"]))
             yield "annotations/fresh_instances_cleaned.json", "dataset_summary", json.dumps(statistics), "deterministic summary"
+        if summary_paths["data/fresh_sources.json"].is_file():
+            provenance = llm_auditor.tool_provenance_summary(summary_paths["data/fresh_sources.json"], cleaning_report_path=None)
+            yield "data/fresh_sources.json", "provenance_summary", json.dumps(provenance), "deterministic summary"
+        if summary_paths["runs/fresh/detector_metrics.json"].is_file():
+            training = llm_auditor.tool_training_summary(summary_paths["runs/fresh/detector_metrics.json"], eval_path=None)
+            yield "runs/fresh/detector_metrics.json", "training_summary", json.dumps(training), "deterministic summary"
         for relative, path in summary_paths.items():
             if path.is_file() and relative != "annotations/fresh_instances_cleaned.json":
                 yield relative, "project_artifact", path.read_text(encoding="utf-8"), "artifact"
@@ -100,21 +106,28 @@ class ProjectEvidenceIndex:
     def _load_chunks(self) -> list[EvidenceChunk]:
         return [EvidenceChunk(**chunk) for chunk in self._read_manifest().get("chunks", [])]
 
+    _embedder: Any = None
+
+    def _get_embedder(self):
+        if ProjectEvidenceIndex._embedder is None:
+            from sentence_transformers import SentenceTransformer
+
+            ProjectEvidenceIndex._embedder = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+        return ProjectEvidenceIndex._embedder
+
     def _sync_chroma(self, previous: dict[str, EvidenceChunk], current: dict[str, EvidenceChunk]) -> None:
         if not self.vector_enabled:
             return
         try:
             import chromadb
-            from chromadb.config import Settings
-            from sentence_transformers import SentenceTransformer
             self.chroma_dir.mkdir(parents=True, exist_ok=True)
-            collection = chromadb.PersistentClient(path=str(self.chroma_dir), settings=Settings(anonymized_telemetry=False)).get_or_create_collection("project_evidence")
+            collection = chromadb.PersistentClient(path=str(self.chroma_dir), settings=llm_auditor.build_chroma_settings()).get_or_create_collection("project_evidence")
             stale = sorted(set(previous) - set(current))
             if stale:
                 collection.delete(ids=stale)
             additions = [chunk for key, chunk in current.items() if key not in previous]
             if additions:
-                vectors = SentenceTransformer("all-MiniLM-L6-v2", device="cpu").encode([chunk.text for chunk in additions]).tolist()
+                vectors = self._get_embedder().encode([chunk.text for chunk in additions]).tolist()
                 collection.add(ids=[chunk.id for chunk in additions], documents=[chunk.text for chunk in additions], embeddings=vectors, metadatas=[chunk.reference() | {"content_hash": chunk.content_hash, "modified_at": chunk.modified_at} for chunk in additions])
         except Exception:
             # The persistent manifest remains a real lexical retrieval fallback; it never returns arbitrary first documents.
@@ -126,14 +139,12 @@ class ProjectEvidenceIndex:
         if self.vector_enabled:
             try:
                 import chromadb
-                from chromadb.config import Settings
-                from sentence_transformers import SentenceTransformer
 
                 collection = chromadb.PersistentClient(
-                    path=str(self.chroma_dir), settings=Settings(anonymized_telemetry=False)
+                    path=str(self.chroma_dir), settings=llm_auditor.build_chroma_settings()
                 ).get_or_create_collection("project_evidence")
                 if collection.count():
-                    vector = SentenceTransformer("all-MiniLM-L6-v2", device="cpu").encode([query]).tolist()[0]
+                    vector = self._get_embedder().encode([query]).tolist()[0]
                     result = collection.query(query_embeddings=[vector], n_results=min(limit, collection.count()))
                     vector_chunks = [by_id[chunk_id] for chunk_id in result["ids"][0] if chunk_id in by_id]
                     if vector_chunks:

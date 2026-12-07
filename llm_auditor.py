@@ -7,9 +7,36 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
+
+_TOKEN_RE = re.compile(r"[a-z0-9_]+")
+_NoOpTelemetry: Any = None
+
+
+def build_chroma_settings() -> Any:
+    """Create Chroma Settings with telemetry cleanly disabled (no PostHog calls)."""
+    from chromadb.config import Settings
+    from chromadb.telemetry.product import ProductTelemetryClient
+
+    def _capture(self: Any, event: Any) -> None:
+        return None
+
+    _capture.__override__ = True  # Satisfies Chroma's EnforceOverrides metaclass.
+    noop_cls = type("_NoOpTelemetry", (ProductTelemetryClient,), {"capture": _capture})
+
+    mod = sys.modules.get("llm_auditor")
+    if mod is None:
+        import llm_auditor as mod
+    mod._NoOpTelemetry = noop_cls
+    return Settings(
+        anonymized_telemetry=False,
+        chroma_product_telemetry_impl="llm_auditor._NoOpTelemetry",
+        chroma_telemetry_impl="llm_auditor._NoOpTelemetry",
+    )
 
 
 def load_coco(path: str | Path) -> dict[str, Any]:
@@ -238,6 +265,7 @@ def build_documents(
     docs.append("Class coverage audit: " + json.dumps(tool_class_imbalance(coco_path)))
 
     if metrics_path and Path(metrics_path).is_file():
+        docs.append("Training summary: " + json.dumps(tool_training_summary(metrics_path, eval_path=None)))
         metrics = json.loads(Path(metrics_path).read_text(encoding="utf-8"))
         docs.extend("Training metric epoch: " + json.dumps(row) for row in metrics)
     if eval_path and Path(eval_path).is_file():
@@ -250,8 +278,31 @@ def build_documents(
                 }
         docs.append("Evaluation summary: " + json.dumps(compact_ev))
     if sources_path and Path(sources_path).is_file():
-        docs.append("Provenance summary: " + json.dumps(tool_provenance_summary(sources_path, cleaning_report_path)))
+        docs.append(
+            "License breakdown and provenance summary: "
+            + json.dumps(tool_provenance_summary(sources_path, cleaning_report_path=None))
+        )
+    if cleaning_report_path and Path(cleaning_report_path).is_file():
+        cleaning = json.loads(Path(cleaning_report_path).read_text(encoding="utf-8"))
+        docs.append("Cleaning verification report: " + json.dumps(cleaning))
     return docs
+
+
+def _lexical_rank(query: str, docs: list[str], limit: int = 6) -> list[str]:
+    """Query-sensitive lexical fallback ranking when vector retrieval is unavailable."""
+    query_tokens = set(_TOKEN_RE.findall(query.lower()))
+    if not query_tokens:
+        return docs[:limit]
+    scored = []
+    for idx, doc in enumerate(docs):
+        terms = set(_TOKEN_RE.findall(doc.lower()))
+        overlap = len(query_tokens & terms)
+        if overlap:
+            scored.append((overlap, -idx, doc))
+    if not scored:
+        return docs[:limit]
+    scored.sort(reverse=True)
+    return [doc for _, _, doc in scored[:limit]]
 
 
 def answer_query(
@@ -271,13 +322,13 @@ def answer_query(
         sources_path=sources_path,
         cleaning_report_path=cleaning_report_path,
     )
+    top_k = min(6, len(docs))
     try:
         import chromadb
-        from chromadb.config import Settings
         from sentence_transformers import SentenceTransformer
 
         embedder = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
-        chroma_settings = Settings(anonymized_telemetry=False)
+        chroma_settings = build_chroma_settings()
         client = (
             chromadb.PersistentClient(path=str(persist_dir), settings=chroma_settings)
             if persist_dir
@@ -292,10 +343,10 @@ def answer_query(
         collection.add(ids=ids, documents=docs, embeddings=vectors)
         qvec = embedder.encode([query]).tolist()[0]
         retrieved = collection.query(
-            query_embeddings=[qvec], n_results=min(4, len(docs))
+            query_embeddings=[qvec], n_results=top_k
         )["documents"][0]
     except Exception as exc:
-        retrieved = docs[:4]
+        retrieved = _lexical_rank(query, docs, limit=top_k)
         print(f"Vector retrieval unavailable; using deterministic fallback: {exc}")
 
     context = "\n".join(retrieved)

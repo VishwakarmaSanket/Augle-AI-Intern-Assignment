@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Augle Project Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <main>
+        <aside>
+            <h1>Augle AI</h1><button id="newConversation">+ New conversation</button>
+            <div id="conversations" aria-label="Conversations"></div>
+            <details>
+                <summary>Groq settings</summary>
+                <p id="providerState">Checking provider…</p>
+                <form id="keyForm"><label>API key <input id="apiKey" type="password" autocomplete="off"
+                            placeholder="Stored in Windows Credential Manager"></label><button>Save and test</button>
+                </form><button id="removeKey" class="secondary">Remove stored key</button>
+            </details>
+        </aside>
+        <section>
+            <header>
+                <div>
+                    <h2>Project Assistant</h2>
+                    <p>Grounded answers from current project evidence. The assistant cannot modify project files.</p>
+                </div><label>Model <select id="model">
+                        <option>Configure Groq to load models</option>
+                    </select></label>
+            </header>
+            <div id="notice" role="status"></div>
+            <div id="messages" aria-live="polite">
+                <article class="empty">
+                    <h3>Ask about the Augle project</h3>
+                    <p>Examples: “What evidence supports the current test metrics?” or “Which annotations are
+                        human-verified?”</p>
+                    <div id="suggestions"><button>Summarize the verified dataset</button><button>Explain the detector
+                            limitations</button><button>What should be reviewed next?</button></div>
+                </article>
+            </div>
+            <form id="chatForm"><textarea id="question" required
+                    placeholder="Ask a project question…"></textarea><button id="send">Send</button></form>
+        </section>
+    </main>
+    <script src="/app.js"></script>
+</body>
+
+</html>

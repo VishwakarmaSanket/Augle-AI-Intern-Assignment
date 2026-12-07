@@ -73,8 +73,7 @@ def test_class_imbalance_provenance_training_and_rag_fallback(
     docs = la.build_documents(ann, metrics_path=metrics, eval_path=eval_path, sources_path=sources)
     assert len(docs) >= 6
 
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.setitem(__import__("sys").modules, "chromadb", None)
     answer = la.answer_query("Summarize dataset quality", ann, metrics_path=metrics, sources_path=sources)
-    assert "GEMINI_API_KEY not set" in answer
+    assert "Offline retrieved evidence" in answer
     assert "Dataset summary" in answer or "Image 1" in answer

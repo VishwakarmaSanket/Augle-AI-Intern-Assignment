@@ -1,13 +1,12 @@
-"""RAG-based dataset auditor with deterministic Python analysis tools.
+"""Offline dataset-audit evidence tools used by the project assistant.
 
-Set GEMINI_API_KEY to enable conversational generation. Deterministic tools and
-local ChromaDB + SentenceTransformer retrieval work completely offline.
+Exact facts come from deterministic Python functions. Groq synthesis is owned
+by the backend application; this CLI never sends project evidence to an LLM.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -156,6 +155,64 @@ def tool_training_summary(
     return result
 
 
+def auditor_tool_definitions() -> list[dict[str, Any]]:
+    """Return the narrow tool schema exposed to the Groq assistant.
+
+    The assistant receives no arbitrary file path or mutation tool: it can only
+    request auditable calculations against the configured project artifacts.
+    """
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": "small_box_audit",
+                "description": "Find verified COCO boxes below an image-area ratio.",
+                "parameters": {"type": "object", "properties": {"ratio_threshold": {"type": "number", "minimum": 0.0, "maximum": 1.0}}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "class_coverage_audit",
+                "description": "Compute class counts, empty-image rate, and box density from verified COCO.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "training_metrics_summary",
+                "description": "Summarize persisted training loss and held-out evaluation metrics.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "provenance_summary",
+                "description": "Summarize source licensing, source groups, and cleaning verification output.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+    ]
+
+
+def execute_auditor_tool(name: str, root: str | Path, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Execute one read-only, allowlisted auditor tool against fixed project paths."""
+    project = Path(root)
+    arguments = arguments or {}
+    if name == "small_box_audit":
+        threshold = float(arguments.get("ratio_threshold", 0.002))
+        return tool_small_boxes(project / "annotations/fresh_instances_cleaned.json", threshold)
+    if name == "class_coverage_audit":
+        return tool_class_imbalance(project / "annotations/fresh_instances_cleaned.json")
+    if name == "training_metrics_summary":
+        return tool_training_summary(project / "runs/fresh/detector_metrics.json", project / "runs/fresh/evaluation.json")
+    if name == "provenance_summary":
+        return tool_provenance_summary(project / "data/fresh_sources.json", project / "audit_output/fresh/cleaning_report.json")
+    return {"error": f"Unsupported assistant tool: {name}"}
+
+
 def build_documents(
     coco_path: str | Path,
     metrics_path: str | Path | None = None,
@@ -206,7 +263,7 @@ def answer_query(
     cleaning_report_path: str | Path | None = None,
     persist_dir: str | Path | None = None,
 ) -> str:
-    """Retrieve relevant chunks with ChromaDB; answer with Gemini if configured."""
+    """Retrieve project evidence for offline inspection without an LLM provider."""
     docs = build_documents(
         coco_path,
         metrics_path=metrics_path,
@@ -242,23 +299,7 @@ def answer_query(
         print(f"Vector retrieval unavailable; using deterministic fallback: {exc}")
 
     context = "\n".join(retrieved)
-    key = os.getenv("GEMINI_API_KEY")
-    if key:
-        try:
-            from google import genai
-
-            client = genai.Client(api_key=key)
-            prompt = (
-                "You are a dataset quality auditor. Answer only from the evidence below. "
-                "If evidence is insufficient, say so. Cite image IDs/metric epochs when available.\n"
-                f"Evidence:\n{context}\nQuestion: {query}"
-            )
-            return client.models.generate_content(
-                model="gemini-2.0-flash", contents=prompt
-            ).text
-        except Exception as exc:
-            return f"LLM call failed ({exc}). Retrieved evidence:\n{context}"
-    return "GEMINI_API_KEY not set; retrieved evidence for review:\n" + context
+    return "Offline retrieved evidence for review:\n" + context
 
 
 def build_arg_parser() -> argparse.ArgumentParser:

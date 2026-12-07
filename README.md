@@ -18,7 +18,7 @@ flowchart TD
     H --> I["train.py (From-scratch 5-stage Residual FPN GridDetector, 32x32 grid)"]
     I --> J["runs/fresh/best_detector.pt + evaluation.json + TensorBoard"]
     J --> K["predict.py & visualize_predictions.py"]
-    G --> L["llm_auditor.py (4 deterministic audit tools + ChromaDB/SentenceTransformer RAG + optional Gemini)"]
+    G --> L["llm_auditor.py (4 deterministic audit tools + offline evidence retrieval)"]
     J -. "metrics & evaluation" .-> L
 ```
 
@@ -35,7 +35,7 @@ flowchart TD
 | [`train.py`](train.py) | From-scratch `GridDetector` (5-stage `ConvBlock` + `ResidualConvBlock` + FPN stride-16 fusion -> `32x32` grid on `512x512`), focal-weighted BCE + SmoothL1 + GIoU loss, AdamW, `ReduceLROnPlateau`, `EarlyStopping`, checkpoint resume (`weights_only=True`), TensorBoard scalars & epoch image grids, `AP@0.50` / `mAP@[0.50:0.95]` / `F1` |
 | [`predict.py`](predict.py) | Standalone inference CLI loading `best_detector.pt` (`weights_only=True`) on single images or directories, mapping boxes back to original image pixel dimensions and saving annotated images + `predictions.json` |
 | [`visualize_predictions.py`](visualize_predictions.py) | Visualizes GT (green) vs predicted (red) boxes on group-aware `val` / `test` splits (`runs/fresh/splits.json`) |
-| [`llm_auditor.py`](llm_auditor.py) | Four offline deterministic tools (`tool_small_boxes`, `tool_class_imbalance`, `tool_provenance_summary`, `tool_training_summary`), local ChromaDB + `all-MiniLM-L6-v2` semantic retrieval, and optional `GEMINI_API_KEY` synthesis |
+| [`llm_auditor.py`](llm_auditor.py) | Four offline deterministic tools (`tool_small_boxes`, `tool_class_imbalance`, `tool_provenance_summary`, `tool_training_summary`) and offline evidence retrieval; Groq synthesis belongs only to the assistant backend |
 | [`preview_annotations.py`](preview_annotations.py) / [`create_contact_sheet.py`](create_contact_sheet.py) | Clean CLI utilities with `__main__` guards for quick visual inspection |
 
 ---
@@ -52,7 +52,7 @@ python -m playwright install chromium
 ```
 
 - Verified environment: `Python 3.11.0`, `torch 2.5.1+cpu`, `transformers 4.46.3`, `playwright 1.49.1`, `opencv-python 4.10.0.84`, `Pillow 11.0.0`, `chromadb 0.5.23`, `sentence-transformers 3.3.1`, `tensorboard 2.18.0`, `pytest 8.3.4`.
-- `GEMINI_API_KEY` is optional and only needed for natural-language generation in `llm_auditor.py`.
+- Groq is optional and configured through the local assistant settings or deployment-owned `GROQ_API_KEY`; the CLI auditor never sends evidence to an LLM.
 
 ---
 
@@ -144,6 +144,18 @@ Verified outputs generated across all four inference scenarios (`conf=0.25`):
 .\.venv\Scripts\python.exe llm_auditor.py --query "What are the small-box findings, license breakdown, and best detector evaluation metrics?"
 ```
 
+### 6. Grounded Project Assistant (Groq, optional)
+
+The repository now includes a local FastAPI application with a real browser chat interface, persistent SQLite conversation history, source-attributed evidence retrieval, optional backend-only Groq synthesis, and read-only Groq function calls to the deterministic COCO/metrics/provenance auditor tools. It does not modify datasets or model artifacts.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`, save a Groq key in **Groq settings**, and select a model fetched from Groq's live model-list endpoint. The key is stored by the operating-system credential manager, is masked in the interface, and is never returned by the API or stored in conversation data. Without a key, the assistant remains usable for evidence retrieval and clearly reports that it did not generate a model answer. See [`docs/AI_ASSISTANT.md`](docs/AI_ASSISTANT.md) and [`docs/AI_ASSISTANT_GAP_REPORT.md`](docs/AI_ASSISTANT_GAP_REPORT.md).
+
 ---
 
 ## Automated Test Suite
@@ -152,7 +164,7 @@ Verified outputs generated across all four inference scenarios (`conf=0.25`):
 .\.venv\Scripts\python.exe -m pytest -v -rxX
 ```
 
-Covers COCO contracts, D-019 license/provenance/SHA-256 enforcement, OpenCV geometry transforms, leakage-free group splitting, `GridDetector` forward/loss/calibration/AP/resume end-to-end training & inference, `audit_dataset.py` review preservation & coordinate scaling, and `llm_auditor.py` deterministic + fallback RAG checks (`41 passed`).
+Covers COCO contracts, D-019 license/provenance/SHA-256 enforcement, OpenCV geometry transforms, leakage-free group splitting, `GridDetector` forward/loss/calibration/AP/resume end-to-end training & inference, `audit_dataset.py` review preservation & coordinate scaling, `llm_auditor.py` deterministic checks, and mocked assistant provider/retrieval/persistence/UI bindings. Run the command above for the current observed count.
 
 ---
 
@@ -161,4 +173,4 @@ Covers COCO contracts, D-019 license/provenance/SHA-256 enforcement, OpenCV geom
 1. **Human Annotation Remaining (`138 / 150` images):** Grounding DINO Tiny proposals are now complete for all `150` images (`159` proposals total; `20` images have `0` proposals and `118` unverified images have `>=1` proposal). All `138` unreviewed rows (`0013`–`0150`) remain strictly marked `UNCERTAIN` / `human_verified=NO` in `audit_output/fresh/review.csv` and await full-resolution visual review + `audit_dataset.py --edit-image-id <id>` correction before `clean_coco_dataset.py` can add them to `fresh_instances_cleaned.json`.
 2. **Small Verified Training Subset (`8` train / `2` val / `2` test):** Because unverified proposals are strictly excluded from ground truth, the custom from-scratch CNN trains on only 8 verified images. Quantitative test `AP@0.50` (`0.0515`) and `Precision` (`0.0172`) at `conf=0.25` reflect training from scratch on 8 images rather than an evaluation bug (`encode->decode` roundtrip IoU = `1.0000`, `mean_matched_iou = 0.5823` test / `0.6029` val).
 3. **Single-Class Dataset & CPU Runtime:** Only one category (`industrial_robotic_arm`) is annotated, so cross-class imbalance metrics degenerate to `1.0`. CPU training runs ~17s/epoch at `512x512`; GPU acceleration is automatically used when CUDA is available.
-4. **Optional Gemini Synthesis:** `GEMINI_API_KEY` was not set in the environment, so `llm_auditor.py` ran offline ChromaDB + SentenceTransformer vector retrieval without external LLM synthesis.
+4. **Assistant provider:** `llm_auditor.py` is offline evidence tooling. Optional model synthesis is provided only by the backend Groq assistant, so project evidence has one provider path.

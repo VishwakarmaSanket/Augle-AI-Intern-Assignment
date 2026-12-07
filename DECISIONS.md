@@ -16,7 +16,7 @@ The repository README describes a Python computer-vision pipeline for:
 - Generating COCO-format bounding-box pseudo-labels with Grounding DINO Tiny.
 - Reviewing and cleaning annotations.
 - Training a custom PyTorch CNN detector from scratch.
-- Auditing COCO data and training metrics with deterministic Python tools and an optional embedding/Gemini answer path.
+- Auditing COCO data and training metrics with deterministic Python tools and optional retrieval-backed Groq explanations in the local assistant.
 
 ### Current task formulation
 **Working direction:** single-category object detection of robotic arms, using bounding boxes.
@@ -48,7 +48,7 @@ The following status is reported by the repository README dated 4 December 2026 
 | Evaluation | Precision/recall at IoU 0.50 reported |
 | Logging | TensorBoard logging reported |
 | Dataset auditor | Deterministic statistics and small-box analysis implemented |
-| Retrieval/LLM | Sentence Transformers + ChromaDB + optional Gemini path exists; end-to-end run not recorded as verified |
+| Retrieval/LLM | Persistent evidence index + optional backend-only Groq path exists; live end-to-end run not recorded as verified |
 | Assignment image target | README states target is 150 images; verify wording against original PDF |
 
 ### Baseline result reported by README
@@ -127,9 +127,9 @@ The initial precision/recall values are low. Do not hide them, claim production 
 **Status:** Existing implementation  
 Exact statistics, small-box detection and other calculations should use Python tools. The LLM may explain or summarize verified outputs but must not invent numeric findings.
 
-### D-012 — Current retrieval/LLM pipeline is experimental
-**Status:** Existing implementation; end-to-end verification outstanding  
-The README says Sentence Transformers, ChromaDB and optional Gemini integration are present, but no complete successful end-to-end run is recorded. Code currently describes a transient Chroma collection and a fallback to initial documents if retrieval fails. Do not describe it as a verified persistent RAG system.
+### D-012 — Assistant retrieval and provider boundary
+**Status:** Implemented foundation; live Groq verification outstanding
+`llm_auditor.py` is retained for deterministic/offline evidence tools only. The application owns one LLM-provider path: backend-only Groq, with an OS credential-store boundary, dynamic model discovery, persistent evidence metadata, change/deletion handling and source references. Chroma embeddings remain optional; a query-sensitive lexical fallback is used when embeddings are unavailable. Do not claim a live Groq answer or semantic retrieval run until it is observed with a real configured key.
 
 ### D-013 — Single-class imbalance interpretation
 **Status:** Existing code note / methodological constraint  
@@ -177,13 +177,13 @@ Never present an inference as a PDF requirement.
 | Q-004 | Generate and validate a separate cleaned COCO export. | Current training baseline used original annotations. | Open |
 | Q-005 | Inspect current detector target assignment, grid size, collisions, decoding, NMS and evaluation code. | Understand limitations before choosing whether to improve or replace it. | Open |
 | Q-006 | Confirm the exact Phase 2 model task and constraints in the PDF. | Avoid implementing a task not requested. | Open |
-| Q-007 | Validate Phase 3 retrieval and Gemini flow end-to-end, including fallback behavior. | Distinguish implemented code from verified behavior. | Open |
+| Q-007 | Validate the Groq assistant with a real locally configured key, including model discovery, source citations and restart persistence. | Distinguish mocked coverage from a live provider run. | Open |
 | Q-008 | Confirm local Python version and dependency compatibility. | README says Python 3.11; earlier environment notes mentioned 3.13.3. | Open |
 | Q-009 | Inspect source metadata, duplicate groups and image licenses/attribution. | Dataset provenance and leakage control. | Partially inspected |
 | Q-010 | Reconcile provenance metadata: `data/sources.json` currently has only 4 records while the repository contains 109 image files. | Attribution and traceability are incomplete unless additional provenance exists elsewhere. | Open |
 | Q-011 | Handle four exact duplicate image-file groups detected by identical Git blob hashes: 0001/0012, 0002/0020, 0003/0021 and 0004/0024. | Duplicate images can distort counts and cause train/validation leakage. Determine whether these represent accidental duplicate downloads and group/remove only after checking their metadata and review decisions. | Open |
 | Q-012 | Fix or explicitly override the cleaner's default review CSV before using it. | `clean_coco_dataset.py` defaults to `audit_triage_proposal.csv`, whose rows are unverified and whose `KEEP_REVIEW` status is not in the cleaner's allowed status set. A default invocation will fail validation. The documented README example explicitly passes `audit_reviewed_confirmed.csv`, but corrected-box mapping is still needed. | Open |
-| Q-013 | Make the original assignment PDF available in the Antigravity/Codex workspace (for example, under a local `docs/` folder) or attach it directly to the agent session. | The inspected GitHub repository tree does not contain the assignment PDF. The agents cannot compare plans to a PDF they cannot access. Keep the PDF private/local if it should not be committed. | Open |
+| Q-013 | Inspect the local original assignment PDF with a reproducible text-extraction tool. | The PDF is now present under `docs/`, but this environment lacked a PDF extractor during the assistant audit. | Open |
 
 ---
 
@@ -192,3 +192,4 @@ Never present an inference as a PDF requirement.
 - 2026-12-07: Initial register drafted from inspection of the public GitHub repository's `main` branch, README and selected implementation/data files. Historical runtime claims are explicitly marked as README-reported pending local reproduction.
 - 2026-12-07: Verified the two review CSVs (109 rows each): confirmed file has all rows marked YES; triage proposal has all rows marked NO. Verified 109 image files and found four exact duplicate pairs by identical Git blob SHA. Verified only four source metadata records currently exist.
 - 2026-12-07: Identified that the cleaner's default CSV is the unverified triage proposal and that its `KEEP_REVIEW` values are not accepted by the cleaner. Also confirmed the assignment PDF is not present in the inspected repository tree.
+- 2026-12-07: Added the grounded Groq assistant foundation. Gemini synthesis was removed from the CLI auditor to avoid duplicate, unverified provider paths; live Groq validation remains an open evidence item.

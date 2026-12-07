@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 from pathlib import Path
 from typing import Any
@@ -664,7 +665,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         optimizer, mode="min", factor=0.5, patience=3
     )
     stopper = EarlyStopping(args.patience)
-    writer = SummaryWriter(args.log_dir)
+    log_dir = Path(args.log_dir).resolve()
+    log_dir.mkdir(parents=True, exist_ok=True)
+    # TensorBoard event files have a long generated name.  Use the Windows
+    # extended-length prefix so valid nested run directories do not fail at 260 chars.
+    writer_path = str(log_dir)
+    if os.name == "nt" and not writer_path.startswith("\\\\?\\"):
+        writer_path = "\\\\?\\" + writer_path
+    writer = SummaryWriter(writer_path)
 
     output_path = Path(args.output)
     metrics_path = Path(args.metrics)

@@ -20,6 +20,7 @@ const ICONS = {
     shield: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>',
     user: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
     cpu: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>',
+    code: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>',
 };
 
 function escapeHtml(text) {
@@ -32,45 +33,255 @@ function escapeHtml(text) {
 }
 
 function formatInline(text) {
-    let html = escapeHtml(text);
-    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/\[([A-Za-z0-9_./\\-]+\.(?:md|json|py|csv|txt))\]/g, '<span class="cite-pill">$1</span>');
-    return html;
+    const codeTokens = [];
+    let working = String(text ?? '').replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeTokens.length;
+        codeTokens.push(`<code>${escapeHtml(code)}</code>`);
+        return `\u0000CODE${idx}\u0000`;
+    });
+
+    working = escapeHtml(working);
+    working = working.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    });
+    working = working.replace(/\[([A-Za-z0-9_./\\-]+\.(?:md|json|py|csv|txt))\]/g, '<span class="cite-pill">$1</span>');
+    working = working.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+    working = working.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    working = working.replace(/(^|[^\w])__([^_]+)__(?=[^\w]|$)/g, '$1<strong>$2</strong>');
+    working = working.replace(/(^|[^\w])\*([^*\n]+)\*(?=[^\w]|$)/g, '$1<em>$2</em>');
+    working = working.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, '$1<em>$2</em>');
+    working = working.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+
+    return working.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeTokens[Number(i)] || '');
+}
+
+function splitTableRow(line) {
+    let trimmed = line.trim();
+    if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+    if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+    const cells = [];
+    let current = '';
+    let inCode = false;
+    for (let i = 0; i < trimmed.length; i += 1) {
+        const ch = trimmed[i];
+        if (ch === '\\' && trimmed[i + 1] === '|') {
+            current += '|';
+            i += 1;
+            continue;
+        }
+        if (ch === '`') inCode = !inCode;
+        if (ch === '|' && !inCode) {
+            cells.push(current.trim());
+            current = '';
+        } else {
+            current += ch;
+        }
+    }
+    cells.push(current.trim());
+    return cells;
+}
+
+function parseTableAlignments(line) {
+    return splitTableRow(line).map((cell) => {
+        const clean = cell.trim();
+        if (/^:-+:$/.test(clean)) return 'center';
+        if (/^-+:$/.test(clean)) return 'right';
+        return 'left';
+    });
+}
+
+function isTableSeparator(line) {
+    const trimmed = line.trim();
+    return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/.test(trimmed) && trimmed.includes('-');
+}
+
+function renderMarkdownBlocks(lines) {
+    const blocks = [];
+    let i = 0;
+
+    while (i < lines.length) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        if (!trimmed) {
+            i += 1;
+            continue;
+        }
+
+        const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (codeMatch) {
+            blocks.push(trimmed);
+            i += 1;
+            continue;
+        }
+
+        if (/^(?:---+|\*\*\*+|___+)$/.test(trimmed)) {
+            blocks.push('<hr class="md-hr">');
+            i += 1;
+            continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+        if (headingMatch) {
+            const level = headingMatch[1].length;
+            const title = headingMatch[2];
+            if (/^(VERIFIED FACTS|MISSING INFORMATION|RECOMMENDATIONS):?$/i.test(title)) {
+                blocks.push(`<h4 class="evidence-heading">${escapeHtml(title.replace(/:$/, ''))}</h4>`);
+            } else {
+                blocks.push(`<h${level} class="md-h md-h${level}">${formatInline(title)}</h${level}>`);
+            }
+            i += 1;
+            continue;
+        }
+
+        if (/^(VERIFIED FACTS|MISSING INFORMATION|RECOMMENDATIONS):?$/i.test(trimmed)) {
+            blocks.push(`<h4 class="evidence-heading">${escapeHtml(trimmed.replace(/:$/, ''))}</h4>`);
+            i += 1;
+            continue;
+        }
+
+        if (raw.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+            const headers = splitTableRow(raw);
+            const aligns = parseTableAlignments(lines[i + 1]);
+            i += 2;
+            const bodyRows = [];
+            while (i < lines.length && lines[i].trim() && lines[i].includes('|') && !/^#{1,6}\s/.test(lines[i].trim())) {
+                bodyRows.push(splitTableRow(lines[i]));
+                i += 1;
+            }
+            const thead = `<thead><tr>${headers.map((h, idx) => `<th style="text-align:${aligns[idx] || 'left'}">${formatInline(h)}</th>`).join('')}</tr></thead>`;
+            const tbody = bodyRows.length
+                ? `<tbody>${bodyRows.map((row) => `<tr>${headers.map((_, idx) => `<td style="text-align:${aligns[idx] || 'left'}">${formatInline(row[idx] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody>`
+                : '';
+            blocks.push(`<div class="md-table-wrap"><table class="data-table md-table">${thead}${tbody}</table></div>`);
+            continue;
+        }
+
+        if (/^\s*>\s?/.test(raw)) {
+            const quoteLines = [];
+            while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+                quoteLines.push(lines[i].replace(/^\s*>\s?/, ''));
+                i += 1;
+            }
+            blocks.push(`<blockquote class="md-blockquote">${renderMarkdownBlocks(quoteLines)}</blockquote>`);
+            continue;
+        }
+
+        const listMatch = raw.match(/^(\s*)([-*+]|\d+[.)])\s+(.+)$/);
+        if (listMatch) {
+            const stack = [];
+            const rootItems = [];
+            const closeTo = (indent) => {
+                while (stack.length > 1 && stack[stack.length - 1].indent > indent) {
+                    const finished = stack.pop();
+                    const parent = stack[stack.length - 1];
+                    parent.items[parent.items.length - 1] += `<${finished.tag}>${finished.items.map((item) => `<li>${item}</li>`).join('')}</${finished.tag}>`;
+                }
+            };
+            while (i < lines.length) {
+                const m = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.+)$/);
+                if (!m) break;
+                const indent = m[1].replace(/\t/g, '    ').length;
+                const tag = /^\d/.test(m[2]) ? 'ol' : 'ul';
+                const text = formatInline(m[3]);
+                if (!stack.length) {
+                    stack.push({ indent, tag, items: [text] });
+                } else if (indent > stack[stack.length - 1].indent && stack[stack.length - 1].items.length) {
+                    stack.push({ indent, tag, items: [text] });
+                } else {
+                    closeTo(indent);
+                    const top = stack[stack.length - 1];
+                    if (top.tag !== tag && stack.length === 1) {
+                        rootItems.push(`<${top.tag}>${top.items.map((item) => `<li>${item}</li>`).join('')}</${top.tag}>`);
+                        stack[0] = { indent, tag, items: [text] };
+                    } else {
+                        top.items.push(text);
+                    }
+                }
+                i += 1;
+            }
+            closeTo(-1);
+            if (stack.length) {
+                const top = stack.pop();
+                rootItems.push(`<${top.tag}>${top.items.map((item) => `<li>${item}</li>`).join('')}</${top.tag}>`);
+            }
+            blocks.push(rootItems.join(''));
+            continue;
+        }
+
+        const paraLines = [];
+        while (i < lines.length) {
+            const next = lines[i];
+            const nextTrim = next.trim();
+            if (!nextTrim) break;
+            if (/^@@CODEBLOCK_\d+@@$/.test(nextTrim)) break;
+            if (/^(#{1,6})\s+/.test(nextTrim)) break;
+            if (/^(?:---+|\*\*\*+|___+)$/.test(nextTrim)) break;
+            if (/^\s*>\s?/.test(next)) break;
+            if (/^(\s*)([-*+]|\d+[.)])\s+/.test(next)) break;
+            if (/^(VERIFIED FACTS|MISSING INFORMATION|RECOMMENDATIONS):?$/i.test(nextTrim)) break;
+            if (next.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) break;
+            paraLines.push(nextTrim);
+            i += 1;
+        }
+        blocks.push(`<p>${paraLines.map((line) => formatInline(line)).join('<br>')}</p>`);
+    }
+
+    return blocks.join('');
 }
 
 function formatMessageBody(content) {
-    const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
-    const blocks = [];
-    let listItems = [];
-
-    const flushList = () => {
-        if (listItems.length) {
-            blocks.push(`<ul>${listItems.map((item) => `<li>${formatInline(item)}</li>`).join('')}</ul>`);
-            listItems = [];
-        }
-    };
-
-    for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) {
-            flushList();
-            continue;
-        }
-        if (/^(VERIFIED FACTS|MISSING INFORMATION|RECOMMENDATIONS):?$/i.test(line)) {
-            flushList();
-            blocks.push(`<h4 class="evidence-heading">${escapeHtml(line.replace(/:$/, ''))}</h4>`);
-            continue;
-        }
-        if (/^[-*]\s+/.test(line)) {
-            listItems.push(line.replace(/^[-*]\s+/, ''));
-            continue;
-        }
-        flushList();
-        blocks.push(`<p>${formatInline(line)}</p>`);
+    const normalized = String(content ?? '').replace(/\r\n/g, '\n');
+    if (!normalized.trim()) {
+        return '<p class="composer-preview-empty">Nothing to preview yet.</p>';
     }
-    flushList();
-    return blocks.join('') || `<p>${escapeHtml(content)}</p>`;
+
+    const codeBlocks = [];
+    const lines = normalized.split('\n');
+    const withoutCode = [];
+    for (let i = 0; i < lines.length; i += 1) {
+        const fence = lines[i].match(/^\s*(```|~~~)\s*([^\s`]*)\s*$/);
+        if (!fence) {
+            withoutCode.push(lines[i]);
+            continue;
+        }
+        const marker = fence[1];
+        const lang = fence[2] || 'text';
+        const codeLines = [];
+        i += 1;
+        while (i < lines.length && !new RegExp(`^\\s*${marker}\\s*$`).test(lines[i])) {
+            codeLines.push(lines[i]);
+            i += 1;
+        }
+        const rawCode = codeLines.join('\n');
+        const idx = codeBlocks.length;
+        codeBlocks.push(
+            `<div class="md-code-block"><div class="md-code-header"><span class="md-code-lang">${escapeHtml(lang)}</span><button type="button" class="btn btn-ghost md-copy-code">${ICONS.copy}<span>Copy</span></button></div><pre><code>${escapeHtml(rawCode)}</code></pre></div>`
+        );
+        withoutCode.push(`@@CODEBLOCK_${idx}@@`);
+    }
+
+    let html = renderMarkdownBlocks(withoutCode);
+    html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || '');
+    return html || `<p>${escapeHtml(normalized)}</p>`;
+}
+
+function wireCodeCopyButtons(root) {
+    if (!root) return;
+    root.querySelectorAll('.md-copy-code').forEach((btn) => {
+        btn.onclick = async () => {
+            const code = btn.closest('.md-code-block')?.querySelector('pre code')?.textContent || '';
+            try {
+                await navigator.clipboard.writeText(code);
+                btn.innerHTML = `${ICONS.check}<span>Copied</span>`;
+                setTimeout(() => {
+                    btn.innerHTML = `${ICONS.copy}<span>Copy</span>`;
+                }, 1500);
+            } catch {
+                showNotice('Clipboard access unavailable in this browser context.', 'warning');
+            }
+        };
+    });
 }
 
 async function api(path, options = {}) {
@@ -247,12 +458,18 @@ function renderMessage(message) {
     if (emptyEl) emptyEl.remove();
 
     const isUser = message.role === 'user';
+    const originalMarkdown = String(message.content || '');
+    let currentMarkdown = originalMarkdown;
     const article = document.createElement('article');
     article.className = `message ${message.role} ${message.status || ''}`.trim();
 
     const meta = statusMeta(message.status);
     const statusBadge = !isUser
         ? `<span class="state-tag ${escapeHtml(message.status || 'complete')}">${meta.icon}<span>${escapeHtml(meta.label)}</span></span>`
+        : '';
+
+    const mdEditButtonHtml = !isUser
+        ? `<button type="button" class="btn btn-ghost md-toggle-btn" aria-expanded="false" aria-label="Edit Markdown">${ICONS.code}<span>Markdown</span></button>`
         : '';
 
     const copyButtonHtml = !isUser
@@ -278,22 +495,67 @@ function renderMessage(message) {
            </div>`
         : '';
 
+    const editorHtml = !isUser
+        ? `<div class="md-editor-panel" hidden>
+                <div class="md-editor-toolbar">
+                    <span class="md-editor-title">Markdown Editor (Live Preview)</span>
+                    <div class="md-editor-actions">
+                        <button type="button" class="btn btn-ghost md-reset-btn">Reset</button>
+                        <button type="button" class="btn btn-ghost md-close-btn">Done</button>
+                    </div>
+                </div>
+                <textarea class="md-editor-input" aria-label="Response Markdown source"></textarea>
+           </div>`
+        : '';
+
     article.innerHTML = `
         <div class="message-header">
             <span class="message-role">${isUser ? ICONS.user : ICONS.cpu}<span>${isUser ? 'You' : 'ProjectIQ Assistant'}</span></span>
-            <div class="message-badges">${statusBadge}${copyButtonHtml}</div>
+            <div class="message-badges">${statusBadge}${mdEditButtonHtml}${copyButtonHtml}</div>
         </div>
-        <div class="message-body">${isUser ? `<p>${escapeHtml(message.content)}</p>` : formatMessageBody(message.content)}</div>
+        <div class="message-body">${formatMessageBody(currentMarkdown)}</div>
+        ${editorHtml}
         ${activityHtml}
         ${recoveryHtml}
         ${sourcesHtml}
     `;
 
+    const bodyEl = article.querySelector('.message-body');
+    wireCodeCopyButtons(bodyEl);
+
+    const mdToggleBtn = article.querySelector('.md-toggle-btn');
+    const editorPanel = article.querySelector('.md-editor-panel');
+    const editorInput = article.querySelector('.md-editor-input');
+    const resetBtn = article.querySelector('.md-reset-btn');
+    const closeBtn = article.querySelector('.md-close-btn');
+    if (mdToggleBtn && editorPanel && editorInput) {
+        editorInput.value = currentMarkdown;
+        const setEditorOpen = (open) => {
+            editorPanel.hidden = !open;
+            mdToggleBtn.classList.toggle('active', open);
+            mdToggleBtn.setAttribute('aria-expanded', String(open));
+            if (open) editorInput.focus();
+        };
+        mdToggleBtn.onclick = () => setEditorOpen(editorPanel.hidden);
+        closeBtn.onclick = () => setEditorOpen(false);
+        editorInput.addEventListener('input', () => {
+            currentMarkdown = editorInput.value;
+            bodyEl.innerHTML = formatMessageBody(currentMarkdown);
+            wireCodeCopyButtons(bodyEl);
+        });
+        resetBtn.onclick = () => {
+            currentMarkdown = originalMarkdown;
+            editorInput.value = originalMarkdown;
+            bodyEl.innerHTML = formatMessageBody(originalMarkdown);
+            wireCodeCopyButtons(bodyEl);
+        };
+    }
+
     const copyBtn = article.querySelector('.copy-btn');
     if (copyBtn) {
         copyBtn.onclick = async () => {
             try {
-                await navigator.clipboard.writeText(message.content || '');
+                await navigator.clipboard.writeText(currentMarkdown);
                 copyBtn.innerHTML = `${ICONS.check}<span>Copied</span>`;
                 setTimeout(() => {
                     copyBtn.innerHTML = `${ICONS.copy}<span>Copy</span>`;
@@ -597,6 +859,30 @@ $('#removeKey').onclick = async () => {
     }
 };
 
+function setComposerMode(mode) {
+    const isPreview = mode === 'preview';
+    const textarea = $('#question');
+    const preview = $('#composerPreview');
+    const writeTab = $('#composerTabWrite');
+    const previewTab = $('#composerTabPreview');
+    if (!textarea || !preview || !writeTab || !previewTab) return;
+    textarea.hidden = isPreview;
+    preview.hidden = !isPreview;
+    writeTab.classList.toggle('active', !isPreview);
+    previewTab.classList.toggle('active', isPreview);
+    writeTab.setAttribute('aria-selected', String(!isPreview));
+    previewTab.setAttribute('aria-selected', String(isPreview));
+    if (isPreview) {
+        preview.innerHTML = formatMessageBody(textarea.value);
+        wireCodeCopyButtons(preview);
+    } else {
+        textarea.focus();
+    }
+}
+
+$('#composerTabWrite').onclick = () => setComposerMode('write');
+$('#composerTabPreview').onclick = () => setComposerMode('preview');
+
 $('#question').addEventListener('input', autoResizeTextarea);
 $('#question').addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
@@ -617,6 +903,7 @@ $('#chatForm').onsubmit = async (event) => {
     const content = $('#question').value.trim();
     if (!content) return;
 
+    setComposerMode('write');
     renderMessage({ role: 'user', content });
     $('#question').value = '';
     autoResizeTextarea();

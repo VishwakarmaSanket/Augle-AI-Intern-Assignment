@@ -200,16 +200,22 @@ def test_frontend_has_real_loading_error_and_source_bindings() -> None:
     assert "Retrieving current project evidence" in script
     assert "Sources:" in script
     assert "$('#inspector').hidden = !isWorkspace" in script
+    assert "md-editor-panel" in script
+    assert "renderMarkdownBlocks" in script
+    assert "setComposerMode" in script
     assert "Groq settings" in page
     assert "ProjectIQ" in page
     assert "openai/gpt-oss-120b" in page
     assert "theme-capsule" in page
+    assert "composerTabPreview" in page
     assert "Space Grotesk" not in page
     assert "#FAFAF8" in styles
     assert "#2563EB" in styles
     assert "Geist" in styles
     assert "Space Grotesk" not in styles
     assert ".theme-capsule" in styles
+    assert ".md-table" in styles
+    assert ".md-editor-panel" in styles
 
 
 def test_groq_client_filters_to_single_model_and_sanitizes_tool_history() -> None:

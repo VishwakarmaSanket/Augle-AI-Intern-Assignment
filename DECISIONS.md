@@ -181,6 +181,8 @@ Never present an inference as a PDF requirement.
 | Q-009 | Inspect source metadata, duplicate groups and image licenses/attribution. | Dataset provenance and leakage control. | Partially inspected |
 | Q-010 | Reconcile provenance metadata: `data/sources.json` currently has only 4 records while the repository contains 109 image files. | Attribution and traceability are incomplete unless additional provenance exists elsewhere. | Open |
 | Q-011 | Handle four exact duplicate image-file groups detected by identical Git blob hashes: 0001/0012, 0002/0020, 0003/0021 and 0004/0024. | Duplicate images can distort counts and cause train/validation leakage. Determine whether these represent accidental duplicate downloads and group/remove only after checking their metadata and review decisions. | Open |
+| Q-012 | Fix or explicitly override the cleaner's default review CSV before using it. | `clean_coco_dataset.py` defaults to `audit_triage_proposal.csv`, whose rows are unverified and whose `KEEP_REVIEW` status is not in the cleaner's allowed status set. A default invocation will fail validation. The documented README example explicitly passes `audit_reviewed_confirmed.csv`, but corrected-box mapping is still needed. | Open |
+| Q-013 | Make the original assignment PDF available in the Antigravity/Codex workspace (for example, under a local `docs/` folder) or attach it directly to the agent session. | The inspected GitHub repository tree does not contain the assignment PDF. The agents cannot compare plans to a PDF they cannot access. Keep the PDF private/local if it should not be committed. | Open |
 
 ---
 
@@ -188,3 +190,4 @@ Never present an inference as a PDF requirement.
 
 - 2026-12-07: Initial register drafted from inspection of the public GitHub repository's `main` branch, README and selected implementation/data files. Historical runtime claims are explicitly marked as README-reported pending local reproduction.
 - 2026-12-07: Verified the two review CSVs (109 rows each): confirmed file has all rows marked YES; triage proposal has all rows marked NO. Verified 109 image files and found four exact duplicate pairs by identical Git blob SHA. Verified only four source metadata records currently exist.
+- 2026-12-07: Identified that the cleaner's default CSV is the unverified triage proposal and that its `KEEP_REVIEW` values are not accepted by the cleaner. Also confirmed the assignment PDF is not present in the inspected repository tree.

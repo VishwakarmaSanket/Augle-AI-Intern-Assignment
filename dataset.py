@@ -1,9 +1,11 @@
 """COCO detection dataset with geometry-safe OpenCV augmentation."""
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -182,15 +184,21 @@ class CocoDetectionDataset(Dataset):
         )
 
         if len(boxes):
+            # Tolerate minor floating-point boundary overflow (e.g. +1e-3/+1 px from COCO JSON)
+            # and clip to image dimensions before enforcing positive box area.
+            boundary_tolerance = 1.0
             valid = (
-                (boxes[:, 2] > boxes[:, 0])
-                & (boxes[:, 3] > boxes[:, 1])
-                & (boxes[:, 0] >= 0)
-                & (boxes[:, 1] >= 0)
-                & (boxes[:, 2] <= original_width)
-                & (boxes[:, 3] <= original_height)
+                np.isfinite(boxes).all(axis=1)
+                & (boxes[:, 0] >= -boundary_tolerance)
+                & (boxes[:, 1] >= -boundary_tolerance)
+                & (boxes[:, 2] <= original_width + boundary_tolerance)
+                & (boxes[:, 3] <= original_height + boundary_tolerance)
             )
             boxes, labels = boxes[valid], labels[valid]
+            boxes, keep = clip_boxes(
+                boxes, original_width, original_height, return_mask=True
+            )
+            labels = labels[keep]
 
         if self.augment and random.random() < self.horizontal_flip_probability:
             image = cv2.flip(image, 1)
@@ -261,3 +269,217 @@ def build_dataloader(
         collate_fn=detection_collate_fn,
     )
     return loader, dataset
+
+
+def compute_file_sha256(path: Path) -> str:
+    """Return hex SHA-256 digest of a file on disk."""
+    h = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build_image_groups(
+    images: list[dict[str, Any]],
+    image_root: str | Path | None = None,
+    sources_path: str | Path | None = None,
+) -> list[str]:
+    """Assign a leak-proof group key to each image using source_group_id and SHA-256."""
+    source_by_file: dict[str, dict[str, Any]] = {}
+    if sources_path is not None:
+        sp = Path(sources_path)
+        if sp.is_file():
+            records = json.loads(sp.read_text(encoding="utf-8"))
+            if isinstance(records, list):
+                for rec in records:
+                    fname = str(rec.get("file_name", ""))
+                    if fname:
+                        source_by_file[fname] = rec
+
+    img_dir = Path(image_root) if image_root is not None else None
+    raw_groups: list[str] = []
+    hashes: list[str | None] = []
+
+    for idx, im in enumerate(images):
+        fname = str(im.get("file_name", f"idx_{idx}"))
+        rec = source_by_file.get(fname, {})
+        file_hash: str | None = rec.get("sha256")
+        if file_hash is None and img_dir is not None:
+            cand = img_dir / fname
+            if cand.is_file():
+                file_hash = compute_file_sha256(cand)
+        hashes.append(file_hash)
+
+        sgroup = rec.get("source_group_id") or im.get("source_group_id")
+        if sgroup:
+            raw_groups.append(f"src:{sgroup}")
+        elif file_hash:
+            raw_groups.append(f"sha256:{file_hash}")
+        else:
+            raw_groups.append(f"file:{fname}")
+
+    # Merge any indices sharing either the same raw source group or identical SHA-256 bytes.
+    parent = list(range(len(images)))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    seen_raw: dict[str, int] = {}
+    seen_hash: dict[str, int] = {}
+    for idx in range(len(images)):
+        rg = raw_groups[idx]
+        if rg in seen_raw:
+            union(idx, seen_raw[rg])
+        else:
+            seen_raw[rg] = idx
+
+        h = hashes[idx]
+        if h:
+            if h in seen_hash:
+                union(idx, seen_hash[h])
+            else:
+                seen_hash[h] = idx
+
+    return [raw_groups[find(idx)] for idx in range(len(images))]
+
+
+def group_train_val_test_split(
+    images: list[dict[str, Any]],
+    val_fraction: float = 0.15,
+    test_fraction: float = 0.15,
+    seed: int = 42,
+    image_root: str | Path | None = None,
+    sources_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Deterministically split images into train/val/test without group or hash leakage."""
+    n = len(images)
+    if n < 2:
+        raise ValueError("At least 2 images are required to split.")
+    if val_fraction <= 0 or test_fraction < 0 or (val_fraction + test_fraction) >= 1.0:
+        raise ValueError(
+            "Require val_fraction > 0, test_fraction >= 0, and val_fraction + test_fraction < 1.0."
+        )
+
+    group_keys = build_image_groups(images, image_root=image_root, sources_path=sources_path)
+    grouped_indices: dict[str, list[int]] = {}
+    for idx, gkey in enumerate(group_keys):
+        grouped_indices.setdefault(gkey, []).append(idx)
+
+    unique_groups = list(grouped_indices.keys())
+    if len(unique_groups) < 2:
+        raise ValueError(
+            f"Need at least 2 independent image groups to avoid leakage; found {len(unique_groups)}."
+        )
+
+    rng = random.Random(seed)
+    rng.shuffle(unique_groups)
+
+    target_test = max(1, round(n * test_fraction)) if (test_fraction > 0 and len(unique_groups) >= 3) else 0
+    target_val = max(1, round(n * val_fraction))
+
+    train_idx: list[int] = []
+    val_idx: list[int] = []
+    test_idx: list[int] = []
+
+    # Reserve largest/first single group for train so train is never starved on small datasets.
+    first_group = unique_groups.pop(0)
+    train_idx.extend(grouped_indices[first_group])
+
+    for pos_idx, gkey in enumerate(unique_groups):
+        members = grouped_indices[gkey]
+        remaining_after = len(unique_groups) - pos_idx - 1
+        # Keep at least one remaining group available if val is still empty.
+        can_take_test = target_test > 0 and len(test_idx) < target_test and (len(val_idx) > 0 or remaining_after >= 1)
+        if can_take_test:
+            test_idx.extend(members)
+        elif len(val_idx) < target_val:
+            val_idx.extend(members)
+        else:
+            train_idx.extend(members)
+
+    if not val_idx and len(train_idx) >= 2:
+        # Ensure non-empty val if all extra groups fell into test.
+        raise ValueError("Could not allocate a non-empty validation group.")
+
+    return {
+        "train": sorted(train_idx),
+        "val": sorted(val_idx),
+        "test": sorted(test_idx),
+        "group_assignments": group_keys,
+        "unique_groups": len(grouped_indices),
+    }
+
+
+def group_train_val_split(
+    images: list[dict[str, Any]],
+    val_fraction: float = 0.2,
+    seed: int = 42,
+    image_root: str | Path | None = None,
+    sources_path: str | Path | None = None,
+) -> tuple[list[int], list[int]]:
+    """Deterministically split images into train/val without group or SHA-256 leakage."""
+    result = group_train_val_test_split(
+        images,
+        val_fraction=val_fraction,
+        test_fraction=0.0,
+        seed=seed,
+        image_root=image_root,
+        sources_path=sources_path,
+    )
+    return result["train"], result["val"]
+
+
+def save_split_manifest(
+    images: list[dict[str, Any]],
+    split_result: dict[str, Any],
+    output_path: str | Path,
+    image_root: str | Path | None = None,
+    sources_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Persist exact train/val/test membership and source groups for reproducibility."""
+    group_keys = split_result.get("group_assignments") or build_image_groups(
+        images, image_root=image_root, sources_path=sources_path
+    )
+    membership: dict[int, str] = {}
+    for split_name in ("train", "val", "test"):
+        for idx in split_result.get(split_name, []):
+            membership[idx] = split_name
+
+    records = []
+    for idx, im in enumerate(images):
+        records.append({
+            "index": idx,
+            "image_id": int(im["id"]),
+            "file_name": str(im["file_name"]),
+            "split": membership.get(idx, "unassigned"),
+            "group_key": group_keys[idx],
+        })
+
+    manifest = {
+        "counts": {
+            "total": len(images),
+            "train": len(split_result.get("train", [])),
+            "val": len(split_result.get("val", [])),
+            "test": len(split_result.get("test", [])),
+            "unique_groups": split_result.get("unique_groups", len(set(group_keys))),
+        },
+        "splits": {
+            "train": [int(images[i]["id"]) for i in split_result.get("train", [])],
+            "val": [int(images[i]["id"]) for i in split_result.get("val", [])],
+            "test": [int(images[i]["id"]) for i in split_result.get("test", [])],
+        },
+        "images": records,
+    }
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest

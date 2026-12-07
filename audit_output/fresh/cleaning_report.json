@@ -1,0 +1,28 @@
+{
+  "source_images": 12,
+  "source_annotations": 19,
+  "accepted_positive_images": 12,
+  "accepted_negative_images": 0,
+  "removed_images": 0,
+  "uncertain_images": 0,
+  "corrected_images": 9,
+  "accepted_annotations": 27,
+  "rejected_annotations": 14,
+  "dropped_false_positive_proposals": 0,
+  "provenance_failures": 0,
+  "license_failures": 0,
+  "sha256_mismatches": 0,
+  "validation_errors": 0,
+  "failure_details": {
+    "provenance_failures": [],
+    "license_failures": [],
+    "sha256_mismatches": [],
+    "validation_errors": []
+  },
+  "decision_counts": {
+    "CORRECT_BOX": 9,
+    "KEEP": 3
+  },
+  "output_annotations": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\annotations\\fresh_instances_cleaned.json",
+  "note": "Only human_verified=YES decisions were applied; score fields stripped."
+}

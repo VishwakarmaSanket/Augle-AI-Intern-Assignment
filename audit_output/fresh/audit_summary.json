@@ -1,0 +1,20 @@
+{
+  "images": 150,
+  "annotations": 159,
+  "categories": {
+    "1": "industrial_robotic_arm"
+  },
+  "contact_sheets": 13,
+  "full_res_previews_rendered": 150,
+  "full_res_previews_dir": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\audit_output\\fresh\\full_res_previews",
+  "review_csv": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\audit_output\\fresh\\review.csv",
+  "source_annotation_file": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\annotations\\fresh_instances.json",
+  "status_definitions": {
+    "KEEP": "Valid robotic arm(s); all proposed boxes accurate.",
+    "CORRECT_BOX": "Valid robotic arm(s); boxes corrected via corrected_boxes.json.",
+    "NEGATIVE": "Verified industrial/lab scene with zero robotic arms (0 boxes).",
+    "UNCERTAIN": "Unresolved; strictly excluded from training/validation.",
+    "REMOVE": "Off-domain, duplicate, blank, diagram, or excluded target."
+  },
+  "note": "Source COCO JSON and images were not modified. Initial human_verified=NO."
+}

@@ -1,0 +1,17 @@
+{
+  "counters": {
+    "playwright_discovered_file_pages": 450,
+    "downloaded_highres_images": 150,
+    "license_eligible_images": 150,
+    "quality_passed_images": 150,
+    "sha256_unique_images": 150,
+    "annotated_human_verified_images": 0
+  },
+  "rejections": {
+    "rejected_resolution": 42,
+    "skipped_known_source_url": 12
+  },
+  "image_dir": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\data\\fresh_images",
+  "sources_path": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\data\\fresh_sources.json",
+  "annotations_path": "E:\\Augle.ai\\AI engineer\\augle_ai_submission\\annotations\\fresh_instances.json"
+}

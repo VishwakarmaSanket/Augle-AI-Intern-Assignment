@@ -1,0 +1,154 @@
+{
+  "source_coco": "e:\\Augle.ai\\AI engineer\\augle_ai_submission\\annotations\\fresh_instances.json",
+  "backup_csv": "e:\\Augle.ai\\AI engineer\\augle_ai_submission\\audit_output\\fresh\\review.csv.bak",
+  "reconciled_csv": "e:\\Augle.ai\\AI engineer\\augle_ai_submission\\audit_output\\fresh\\review.csv",
+  "validation": {
+    "total_rows": 12,
+    "unique_image_ids": 12,
+    "missing_from_coco": [],
+    "extra_in_csv": [],
+    "all_dimensions_match_coco_and_disk": true,
+    "all_human_verified_false": true,
+    "all_existing_notes_preserved": true
+  },
+  "matched_images": [
+    {
+      "image_id": 1,
+      "file_name": "fresh_robot_arm_0001.jpg",
+      "source": "added_from_canonical_coco_as_unreviewed",
+      "proposed_status": "UNCERTAIN",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "row_was_missing_from_partial_csv"
+      ]
+    },
+    {
+      "image_id": 2,
+      "file_name": "fresh_robot_arm_0002.jpg",
+      "source": "added_from_canonical_coco_as_unreviewed",
+      "proposed_status": "UNCERTAIN",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "row_was_missing_from_partial_csv"
+      ]
+    },
+    {
+      "image_id": 3,
+      "file_name": "fresh_robot_arm_0003.jpg",
+      "source": "added_from_canonical_coco_as_unreviewed",
+      "proposed_status": "UNCERTAIN",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "row_was_missing_from_partial_csv"
+      ]
+    },
+    {
+      "image_id": 4,
+      "file_name": "fresh_robot_arm_0004.jpg",
+      "source": "added_from_canonical_coco_as_unreviewed",
+      "proposed_status": "UNCERTAIN",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "row_was_missing_from_partial_csv"
+      ]
+    },
+    {
+      "image_id": 5,
+      "file_name": "fresh_robot_arm_0005.jpg",
+      "source": "added_from_canonical_coco_as_unreviewed",
+      "proposed_status": "UNCERTAIN",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "row_was_missing_from_partial_csv"
+      ]
+    },
+    {
+      "image_id": 6,
+      "file_name": "fresh_robot_arm_0006.jpg",
+      "source": "added_from_canonical_coco_as_unreviewed",
+      "proposed_status": "UNCERTAIN",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "row_was_missing_from_partial_csv"
+      ]
+    },
+    {
+      "image_id": 7,
+      "file_name": "fresh_robot_arm_0007.jpg",
+      "source": "preserved_from_previous_review_csv",
+      "proposed_status": "CORRECT_BOX",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "image_id normalized: 0007 -> 7",
+        "file_name fixed: fresh_robot_arm_0007(3).webp -> fresh_robot_arm_0007.jpg",
+        "image_path fixed: data/images/fresh_robot_arm_0007(3).webp -> data/fresh_images/fresh_robot_arm_0007.jpg",
+        "dimensions fixed: 2048x1370 -> 3043x2036"
+      ]
+    },
+    {
+      "image_id": 8,
+      "file_name": "fresh_robot_arm_0008.jpg",
+      "source": "preserved_from_previous_review_csv",
+      "proposed_status": "CORRECT_BOX",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "image_id normalized: 0008 -> 8",
+        "file_name fixed: fresh_robot_arm_0008(3).webp -> fresh_robot_arm_0008.jpg",
+        "image_path fixed: data/images/fresh_robot_arm_0008(3).webp -> data/fresh_images/fresh_robot_arm_0008.jpg",
+        "dimensions fixed: 2048x1365 -> 6000x4000"
+      ]
+    },
+    {
+      "image_id": 9,
+      "file_name": "fresh_robot_arm_0009.jpg",
+      "source": "preserved_from_previous_review_csv",
+      "proposed_status": "CORRECT_BOX",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "image_id normalized: 0009 -> 9",
+        "file_name fixed: fresh_robot_arm_0009(4).webp -> fresh_robot_arm_0009.jpg",
+        "image_path fixed: data/images/fresh_robot_arm_0009(4).webp -> data/fresh_images/fresh_robot_arm_0009.jpg",
+        "dimensions fixed: 1437x2048 -> 2106x3000"
+      ]
+    },
+    {
+      "image_id": 10,
+      "file_name": "fresh_robot_arm_0010.jpg",
+      "source": "preserved_from_previous_review_csv",
+      "proposed_status": "CORRECT_BOX",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "image_id normalized: 0010 -> 10",
+        "file_name fixed: fresh_robot_arm_0010(4).webp -> fresh_robot_arm_0010.jpg",
+        "image_path fixed: data/images/fresh_robot_arm_0010(4).webp -> data/fresh_images/fresh_robot_arm_0010.jpg",
+        "dimensions fixed: 2048x1536 -> 3072x2304"
+      ]
+    },
+    {
+      "image_id": 11,
+      "file_name": "fresh_robot_arm_0011.jpg",
+      "source": "preserved_from_previous_review_csv",
+      "proposed_status": "KEEP",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "image_id normalized: 0011 -> 11",
+        "file_name fixed: fresh_robot_arm_0011(4).webp -> fresh_robot_arm_0011.jpg",
+        "image_path fixed: data/images/fresh_robot_arm_0011(4).webp -> data/fresh_images/fresh_robot_arm_0011.jpg",
+        "dimensions fixed: 1536x2048 -> 2448x3264"
+      ]
+    },
+    {
+      "image_id": 12,
+      "file_name": "fresh_robot_arm_0012.jpg",
+      "source": "preserved_from_previous_review_csv",
+      "proposed_status": "KEEP",
+      "human_verified": "NO",
+      "discrepancies_resolved": [
+        "image_id normalized: 0012 -> 12",
+        "file_name fixed: fresh_robot_arm_0012(4).webp -> fresh_robot_arm_0012.jpg",
+        "image_path fixed: data/images/fresh_robot_arm_0012(4).webp -> data/fresh_images/fresh_robot_arm_0012.jpg",
+        "dimensions fixed: 2048x1365 -> 6000x4000"
+      ]
+    }
+  ]
+}

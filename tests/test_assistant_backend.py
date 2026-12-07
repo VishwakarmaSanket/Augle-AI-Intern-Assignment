@@ -236,7 +236,14 @@ def test_groq_client_filters_to_single_model_and_sanitizes_tool_history() -> Non
                     return self._payload
 
             if method == "GET":
-                return Resp(200, {"data": [{"id": "llama-3.3-70b-versatile"}, {"id": "openai/gpt-oss-120b", "owned_by": "OpenAI"}]})
+                return Resp(200, {
+                    "data": [
+                        {"id": "whisper-large-v3"},
+                        {"id": "playai-tts"},
+                        {"id": "llama-3.3-70b-versatile"},
+                        {"id": "openai/gpt-oss-120b", "owned_by": "OpenAI"},
+                    ]
+                })
             payload = kwargs["json"]
             if len(payload["messages"]) == 1:
                 return Resp(200, {"choices": [{"message": {"role": "assistant", "content": None, "reasoning": "internal", "tool_calls": [{"id": "c1", "function": {"name": "small_box_audit", "arguments": "{}"}}]}}]})
@@ -247,7 +254,7 @@ def test_groq_client_filters_to_single_model_and_sanitizes_tool_history() -> Non
     session = MultiModelSession()
     client = GroqClient("key", session=session)
     models = client.list_models()
-    assert [m.id for m in models] == ["openai/gpt-oss-120b"]
+    assert [m.id for m in models] == ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
     text, activity = client.complete_with_tools(
         "openai/gpt-oss-120b",
         [{"role": "user", "content": "Check small boxes"}],

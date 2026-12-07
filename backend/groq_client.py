@@ -9,6 +9,7 @@ import requests
 
 BASE_URL = "https://api.groq.com/openai/v1"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+_NON_CHAT_MODEL_MARKERS = ("whisper", "tts", "orpheus", "guard", "safeguard")
 
 
 class GroqError(RuntimeError):
@@ -73,14 +74,19 @@ class GroqClient:
 
     def list_models(self) -> list[GroqModel]:
         payload = self._request("GET", "/models").json()
-        available = {
-            str(item["id"]): item.get("owned_by")
+        models = [
+            GroqModel(id=str(item["id"]), owned_by=item.get("owned_by"))
             for item in payload.get("data", [])
             if item.get("id")
-        }
-        if DEFAULT_GROQ_MODEL in available:
-            return [GroqModel(id=DEFAULT_GROQ_MODEL, owned_by=available[DEFAULT_GROQ_MODEL])]
-        return [GroqModel(id=DEFAULT_GROQ_MODEL, owned_by="OpenAI")]
+            and item.get("active", True)
+            and not any(marker in str(item["id"]).lower() for marker in _NON_CHAT_MODEL_MARKERS)
+        ]
+        if not models:
+            return [GroqModel(id=DEFAULT_GROQ_MODEL, owned_by="OpenAI")]
+        return sorted(
+            models,
+            key=lambda model: (0 if model.id == DEFAULT_GROQ_MODEL else 1, model.id),
+        )
 
     def complete(self, model: str, messages: list[dict[str, str]]) -> str:
         response = self._completion(model, messages)

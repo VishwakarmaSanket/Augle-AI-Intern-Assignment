@@ -647,8 +647,15 @@ async function loadSettings() {
             $('#model').innerHTML = '<option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option>';
             return;
         }
-        const single = state.models[0];
-        $('#model').innerHTML = `<option value="${escapeHtml(single.id)}">${escapeHtml(single.id)}</option>`;
+        const previous = $('#model').value;
+        $('#model').innerHTML = state.models
+            .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)}</option>`)
+            .join('');
+        if (previous && state.models.some((m) => m.id === previous)) {
+            $('#model').value = previous;
+        } else if (state.models.some((m) => m.id === 'openai/gpt-oss-120b')) {
+            $('#model').value = 'openai/gpt-oss-120b';
+        }
     } catch (error) {
         showNotice(error.message, 'error');
     }

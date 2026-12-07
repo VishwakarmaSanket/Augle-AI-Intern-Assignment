@@ -196,7 +196,15 @@
 
                     <div class="composer-dock">
                         <form id="chatForm" class="composer">
+                            <div class="composer-tabs">
+                                <div class="composer-mode-switch" role="tablist" aria-label="Composer mode">
+                                    <button id="composerTabWrite" type="button" class="mode-tab active" role="tab" aria-selected="true">Write</button>
+                                    <button id="composerTabPreview" type="button" class="mode-tab" role="tab" aria-selected="false">Preview</button>
+                                </div>
+                                <span class="composer-md-hint">Markdown supported</span>
+                            </div>
                             <textarea id="question" rows="1" required placeholder="Ask about dataset provenance, annotation coverage, or detector metrics…"></textarea>
+                            <div id="composerPreview" class="composer-preview md-rendered" hidden></div>
                             <div class="composer-bar">
                                 <div class="composer-meta">
                                     <span class="kbd-hint"><kbd>Enter</kbd> to send · <kbd>Shift</kbd>+<kbd>Enter</kbd> newline</span>

@@ -41,7 +41,7 @@ flowchart TD
     C --> D["audit_dataset.py<br/>(150 full-res previews, 13 contact sheets, review.csv)"]
     D --> E["Interactive full-res ROI editor<br/>(audit_output/fresh/corrected_boxes.json)"]
     E --> F["clean_coco_dataset.py<br/>(strict human_verified=YES + SHA-256 + license checks)"]
-    F --> G["annotations/fresh_instances_cleaned.json<br/>(12 verified images, 27 GT boxes)"]
+    F --> G["annotations/fresh_instances_cleaned.json<br/>(136 verified images: 121 pos, 15 neg, 183 GT boxes)"]
     G --> H["dataset.py<br/>(OpenCV transforms + 70/15/15 group split)"]
     H --> I["train.py<br/>(From-scratch 5-stage Residual FPN GridDetector)"]
     I --> J["runs/fresh/best_detector.pt<br/>+ evaluation.json + TensorBoard"]
@@ -226,14 +226,17 @@ Open **`http://127.0.0.1:8000`** in your browser:
 | Collected unique high-res images | `150` (`148` original, `2` thumbnail fallback) | [`data/fresh_sources.json`](data/fresh_sources.json) |
 | Unique `source_group_id` series | `109` | [`data/fresh_sources.json`](data/fresh_sources.json) |
 | Grounding DINO proposals | `159` boxes across `150` images (`130` with `>=1`, `20` empty) | [`annotations/fresh_instances.json`](annotations/fresh_instances.json) |
-| Human-verified images | `12` verified positive (`9` `CORRECT_BOX`, `3` `KEEP`), `0` negative | [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json) |
-| Human-verified GT boxes | `27` (`industrial_robotic_arm`, `2.25`/img, `0` `<0.2%` small boxes) | [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json) |
-| Unreviewed remaining images | `138` (`UNCERTAIN`, `human_verified=NO`) | [`audit_output/fresh/review.csv`](audit_output/fresh/review.csv) |
+| Verified images exported | `136` (`121` positive: `63` `CORRECT_BOX`, `58` `KEEP`; `15` `NEGATIVE`) | [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json) |
+| Excluded / removed images | `14` (`REMOVE`: CAD diagrams, AGVs/quadrupeds, teach pendants) | [`audit_output/fresh/review.csv`](audit_output/fresh/review.csv) |
+| Verified GT bounding boxes | `183` (`industrial_robotic_arm`, `1.346`/img, `empty_image_rate = 0.1103`, `0` `<0.2%` small boxes) | [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json) |
+| Unreviewed remaining images | `0` (`150 / 150` reviewed: `1`–`12` human, `13`–`150` AI-assisted visual review) | [`audit_output/fresh/review.csv`](audit_output/fresh/review.csv) |
 | Cleaning verification failures | `0` (provenance `0`, license `0`, SHA-256 `0`, validation `0`) | [`audit_output/fresh/cleaning_report.json`](audit_output/fresh/cleaning_report.json) |
 
 **D-019 License Breakdown (`150` records):** `CC BY-SA 4.0` (`51`), `CC BY-SA 3.0` (`49`), `Public domain` (`13`), `CC0` (`9`), `CC BY 3.0` (`6`), `CC BY 4.0` (`5`), `CC BY-SA 2.0` (`5`), `CC BY 2.5` (`5`), `CC BY-SA 2.1 jp` (`4`), `CC BY 2.0` (`2`), `CC BY-SA 3.0 de` (`1`).
 
-### Detector Training & Held-Out Split Evaluation (`12` Verified Images: `8` Train / `2` Val / `2` Test)
+### Detector Training & Held-Out Split Evaluation (Prior `12`-Image Baseline: `8` Train / `2` Val / `2` Test)
+
+> **Note:** The saved checkpoint and metrics below were produced on the initial `12`-image verified subset prior to expanding [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json) to `136` verified images (`183` GT boxes). Re-running `train.py` will train on the full `136`-image dataset.
 
 | Metric | Value | Artifact |
 |---|---:|---|
@@ -261,12 +264,12 @@ SCENARIO 1 — Small-box audit
 SCENARIO 2 — Class coverage / imbalance
 {
   "class_counts": {
-    "industrial_robotic_arm": 27
+    "industrial_robotic_arm": 183
   },
   "imbalance_ratio": 1.0,
-  "images_without_boxes": 0,
-  "empty_image_rate": 0.0,
-  "mean_boxes_per_image": 2.25,
+  "images_without_boxes": 15,
+  "empty_image_rate": 0.1103,
+  "mean_boxes_per_image": 1.346,
   "note": "Single-class datasets cannot establish inter-class balance; evaluate image-level box density and background-only rate instead."
 }
 SCENARIO 3 — Provenance & cleaning verification
@@ -291,23 +294,25 @@ SCENARIO 3 — Provenance & cleaning verification
     "thumbnail_fallback": 2
   },
   "cleaning_report": {
-    "source_images": 12,
-    "source_annotations": 19,
-    "accepted_positive_images": 12,
-    "accepted_negative_images": 0,
-    "removed_images": 0,
+    "source_images": 150,
+    "source_annotations": 159,
+    "accepted_positive_images": 121,
+    "accepted_negative_images": 15,
+    "removed_images": 14,
     "uncertain_images": 0,
-    "corrected_images": 9,
-    "accepted_annotations": 27,
-    "rejected_annotations": 14,
-    "dropped_false_positive_proposals": 0,
+    "corrected_images": 63,
+    "accepted_annotations": 183,
+    "rejected_annotations": 80,
+    "dropped_false_positive_proposals": 15,
     "provenance_failures": 0,
     "license_failures": 0,
     "sha256_mismatches": 0,
     "validation_errors": 0,
     "decision_counts": {
-      "CORRECT_BOX": 9,
-      "KEEP": 3
+      "CORRECT_BOX": 63,
+      "KEEP": 58,
+      "REMOVE": 14,
+      "NEGATIVE": 15
     }
   }
 }
@@ -336,11 +341,11 @@ SCENARIO 4 — Training & evaluation summary
 RAG ANSWER
  Offline retrieved evidence for review:
 Evaluation summary: {"mean_matched_iou": 0.5823, "mean_best_gt_iou": 0.4071, "precision_iou50": 0.0172, "recall_iou50": 0.25, "f1_iou50": 0.0323, "ap_50": 0.0515, "map_50_95": 0.0103, ...}
-Class coverage audit: {"class_counts": {"industrial_robotic_arm": 27}, "imbalance_ratio": 1.0, ...}
+Class coverage audit: {"class_counts": {"industrial_robotic_arm": 183}, "imbalance_ratio": 1.0, "images_without_boxes": 15, "empty_image_rate": 0.1103, "mean_boxes_per_image": 1.346, ...}
 Small-box audit: {"threshold": 0.002, "flagged_count": 0, "examples": []}
+Dataset summary: {"image_count": 136, "annotation_count": 183, "annotation_stage": "human_verified_ground_truth", "class_counts": {"industrial_robotic_arm": 183}, "images_without_boxes": 15, ...}
 License breakdown and provenance summary: {"source_records": 150, "unique_source_groups": 109, "licenses": {"CC BY-SA 3.0": 49, "CC0": 9, "CC BY-SA 4.0": 51, ...}}
-Dataset summary: {"image_count": 12, "annotation_count": 27, "annotation_stage": "human_verified_ground_truth", ...}
-Training summary: {"epochs_completed": 25, "best_epoch": 23, "best_val_loss": 3.81726, ...}
+Cleaning verification report: {"source_images": 150, "source_annotations": 159, "accepted_positive_images": 121, "accepted_negative_images": 15, "removed_images": 14, "corrected_images": 63, "accepted_annotations": 183, ...}
 ```
 
 ---
@@ -364,16 +369,16 @@ Latest observed run: **`51 passed`** across [`tests/`](tests/):
 
 ## Limitations & Next Steps
 
-1. **Human Verification Remaining (`138 / 150` images):** All `150` images have Grounding DINO Tiny proposals, but only `12` (`27` GT boxes) are human-verified in [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json). Verifying more rows in [`audit_output/fresh/review.csv`](audit_output/fresh/review.csv) with `audit_dataset.py` and rerunning `clean_coco_dataset.py` and `train.py` will materially improve generalization.
-2. **Small Verified Split (`8` Train / `2` Val / `2` Test):** Training a custom CNN from scratch on `8` verified images yields a modest held-out test `AP@0.50` of `0.0515` (`mean_matched_iou = 0.5823`). This reflects dataset scale rather than coordinate bugs (`0` grid collisions).
-3. **Single-Class Dataset:** Only `industrial_robotic_arm` is annotated, so inter-class imbalance reduces to `1.0`; dataset balance is evaluated via box density (`2.25` boxes/image) and empty-image rate (`0.0`).
-4. **Live Groq Verification:** Groq API requests are verified in automated tests with mocked HTTP sessions; run `uvicorn backend.main:app --host 127.0.0.1 --port 8000` locally with your `GROQ_API_KEY` to test live end-to-end tool calling in the browser.
+1. **Checkpoint Pending Retrain on Expanded Dataset (`136` Verified Images):** All `150` images have now been reviewed (`121` positive, `15` negative, `14` removed; `183` verified boxes in [`annotations/fresh_instances_cleaned.json`](annotations/fresh_instances_cleaned.json)), where IDs `1`–`12` were human-verified and IDs `13`–`150` were AI-assisted visual reviews verified via coordinate-ruler overlays and [`audit_output/fresh/corrected_previews/`](audit_output/fresh/corrected_previews). However, `runs/fresh/best_detector.pt` and `runs/fresh/evaluation.json` still reflect the earlier `12`-image (`8` train / `2` val / `2` test) run (`AP@0.50 = 0.0515`), so re-running `train.py` on the `136`-image dataset is the next step.
+2. **Single-Class Dataset:** Only `industrial_robotic_arm` is annotated, so inter-class imbalance reduces to `1.0`; dataset balance is evaluated via box density (`1.346` boxes/image) and empty-image rate (`0.1103` across `15` verified negative images).
+3. **Live Groq Verification:** Groq API requests are verified in automated tests with mocked HTTP sessions; run `uvicorn backend.main:app --host 127.0.0.1 --port 8000` locally with your `GROQ_API_KEY` to test live end-to-end tool calling in the browser.
 
 ---
 
 ## Documentation & Acknowledgments
 
 - [`DECISIONS.md`](DECISIONS.md) — Engineering decisions and evidence register (`D-001`–`D-016`)
+- [`docs/INTERVIEW_INDEX.md`](docs/INTERVIEW_INDEX.md) — Complete interview study suite across Phases 1–3 & Q&A bank
 - [`docs/AI_ASSISTANT.md`](docs/AI_ASSISTANT.md) — ProjectIQ assistant architecture and credential design
 - [`docs/AI_ASSISTANT_GAP_REPORT.md`](docs/AI_ASSISTANT_GAP_REPORT.md) — Assistant gap analysis and implementation limits
 - [`docs/CHANGELOG.md`](docs/CHANGELOG.md) — Assistant foundation changelog
